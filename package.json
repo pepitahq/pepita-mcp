@@ -1,0 +1,40 @@
+{
+  "name": "pepita-mcp",
+  "version": "0.32.0",
+  "private": true,
+  "description": "The pepita MCP server: read, edit, publish and preview pepita websites from Claude and other MCP clients.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pepitahq/pepita-mcp.git"
+  },
+  "homepage": "https://pepita.dev/developers/",
+  "bugs": "https://github.com/pepitahq/pepita-mcp/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "check:internal": "node scripts/check-internal.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm check:internal",
+    "dump-surface": "tsx scripts/dump-surface.ts"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "0.8.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.162.0"
+  }
+}

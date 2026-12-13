@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to the pepita MCP server. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.32.0] - 2026-12-13
+
+### Changed
+
+- The server's source is now public in this repository, under the MIT License. Earlier versions were developed privately.
+- `get_building_guide` returns the guide served by pepita's API. If the guide can't be loaded, the tool now answers with an error that names the topic and says to try again. Before, the text was bundled into the server. The guide's text is unchanged.
+
+### Security
+
+- **Sign-in:** the callback checks the OAuth request it carries before it redeems the sign-in code. It also sends that request's `state` with the code, and pepita refuses a code redeemed for any other sign-in.
+- **API paths:** the API client refuses a path with an empty, `.` or `..` segment, so a name or id can't reach a route that no tool offers. It also never follows a redirect.
+- **Batches:** a JSON-RPC batch may hold at most 20 messages.
+- **Logs:** the request log escapes the caller-supplied method, tool name and site.
+
+The tools, their descriptions and the server instructions are unchanged from 0.31.0.

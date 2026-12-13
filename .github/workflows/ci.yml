@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      # corepack installs the pnpm version named in package.json.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # The maintainers' lists of names this repository must not contain. They
+      # live in secrets so that the checks don't publish them; on a pull request
+      # from a fork they are empty and only the generic checks run.
+      - name: Test
+        run: pnpm test
+        env:
+          HIDDEN_VENDORS: ${{ secrets.HIDDEN_VENDORS }}
+
+      - name: No private references
+        run: pnpm check:internal
+        env:
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}

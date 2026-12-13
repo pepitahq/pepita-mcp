@@ -1,0 +1,77 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "pepita-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-04-17"
+compatibility_flags = ["nodejs_compat"]
+account_id = "5f06b710371571c46c0cf864bd30d2f6"
+
+# Deliberately NO [[routes]] block: a wrangler-managed route can reconcile away
+# zone routes that were set up by hand. The public hostname `mcp.pepita.dev` is
+# wired outside this file: a proxied AAAA `mcp` → 100:: plus a Worker Route
+# `mcp.pepita.dev/*` → `pepita-mcp`, both in the Cloudflare dashboard.
+# `workers_dev = false` so the public OAuth issuer is only `mcp.pepita.dev`
+# (flip it to true to get a *.workers.dev URL for isolated smoke-testing).
+workers_dev = false
+
+# NO Durable Object. This worker once had one: the MCP server ran as an
+# `McpAgent` Durable Object class (`PepitaMCP`), created by migration v1 and
+# deleted by migration v2. It held no state, and a Durable Object keeps running
+# the code it woke with until eviction, so a deploy could not reach a live MCP
+# session. See src/index.ts.
+#
+# ⛔ NEVER DELETE THESE ENTRIES. Wrangler's migration list is a HISTORY, not a
+# desired state: deleting an applied entry does not undo it, it only makes the
+# next deploy disagree with what the account already has. The way to remove a
+# class is to ADD a deletion below it. A migration applies to this script's
+# classes only.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PepitaMCP"]
+
+[[migrations]]
+tag = "v2"
+deleted_classes = ["PepitaMCP"]
+
+# OAuth token/grant storage for @cloudflare/workers-oauth-provider.
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "66d4423195154f488dc780db5b3f69ed"
+
+[vars]
+APP_API_BASE = "https://app.pepita.dev"
+
+# Direct worker-to-worker dispatch to pepita-app: the OAuth code exchange AND
+# every tool call. Required because this worker runs on mcp.pepita.dev: a
+# same-zone subrequest to app.pepita.dev over the public hostname bypasses the
+# app's Worker Route and hits its 100:: origin, which answers 522. The binding
+# avoids DNS and the edge entirely. Without it every tool call fails, so a test
+# in src/worker/stateless-mcp.test.ts pins it.
+[[services]]
+binding = "APP"
+service = "pepita-app"
+
+# ─── Logs ───────────────────────────────────────────────────────────────────────
+#
+# Only what our code writes (console.*) is kept: `invocation_logs = false` keeps
+# Cloudflare's own per-request line, which carries the full URL and every
+# request header, out of Workers Logs AND out of Grafana. Every kept line is
+# also exported over OTLP to Grafana Cloud through the account-level destination
+# `grafana-logs` (dashboard → Workers & Pages → Observability → Destinations;
+# the token lives there, never here).
+[observability]
+enabled = true
+
+  [observability.logs]
+  invocation_logs = false
+  head_sampling_rate = 1
+  destinations = ["grafana-logs"]
+
+# Secrets (wrangler secret put ...):
+#   INTERNAL_API_SECRET     — same value as pepita-app. Server-to-server token mint/exchange,
+#                             and the fire-and-forget upstream-failure report to
+#                             /api/internal/log-error (src/worker/upstream-watch.ts).
+#   STATUS_PROBE_SECRET     — same value as pepita-app and the status page. Gates GET /__probe,
+#                             which asks the app for health over the APP binding so the status
+#                             page can see a dead binding (src/worker/probe.ts). Unset ⇒
+#                             /__probe answers 401 to everyone (fail closed), and the status
+#                             page reports the connector as down.

@@ -1,0 +1,36 @@
+name: Bug report
+description: A tool misbehaves, fails, or says something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security issue, don't file it here. See SECURITY.md.
+        Please leave out anything private: site contents, form submissions, tokens.
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      description: Which app you connected from, and its version if you know it.
+      placeholder: claude.ai, Claude Desktop, Claude Code 2.x, ...
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: The tool involved, if you know it.
+      placeholder: write_site_file
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what the tool did, and the message it returned.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

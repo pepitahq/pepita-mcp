@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # npm: one grouped PR a week for minor and patch updates, and security
+  # updates as they come.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
