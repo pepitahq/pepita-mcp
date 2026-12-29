@@ -52,7 +52,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'items filling it. The template name is how a page asks for the collection, so it is the ' +
         "collection's name too. Docs: https://pepita.dev/developers/#list_content_templates",
       inputSchema: { slug: z.string() },
-      annotations: { title: 'List content collections', readOnlyHint: true }
+      annotations: { title: 'List content collections', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -75,7 +75,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'LAYOUTS — pass one to read that shape instead of the default. ' +
         'Docs: https://pepita.dev/developers/#read_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
-      annotations: { title: 'Read content template', readOnlyHint: true }
+      annotations: { title: 'Read content template', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, name, layout }) => {
       try {
@@ -110,7 +110,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         html: z.string().describe('the complete template document for ONE item'),
         layout: LAYOUT_ARG
       },
-      annotations: { title: 'Write content template', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Write content template', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -138,7 +138,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'which is an ordinary answer and not an error. ' +
         'Docs: https://pepita.dev/developers/#read_content_file',
       inputSchema: { slug: z.string(), name: z.string(), file: CONTENT_FILE_ARG },
-      annotations: { title: 'Read a collection file', readOnlyHint: true }
+      annotations: { title: 'Read a collection file', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, name, file }) => {
       try {
@@ -170,7 +170,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         file: CONTENT_FILE_ARG,
         text: z.string()
       },
-      annotations: { title: 'Write a collection file', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Write a collection file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async ({ slug, name, file, text }) => {
       try {
@@ -196,7 +196,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'reported as a normal outcome, not a failure. ' +
         'Docs: https://pepita.dev/developers/#save_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
-      annotations: { title: 'Save content template', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Save content template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async ({ slug, name, layout }) => {
       try {
@@ -221,7 +221,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'for it in as many words. ' +
         'Docs: https://pepita.dev/developers/#delete_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
-      annotations: { title: 'Delete content template', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete content template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, name, layout }) => {
       try {

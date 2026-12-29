@@ -4,6 +4,17 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-29
+
+### Added
+
+- `/.well-known/openai-apps-challenge` answers OpenAI's domain check for the plugin directory.
+
+### Changed
+
+- Every tool now states `readOnlyHint`, `destructiveHint` and `openWorldHint`. `openWorldHint` is true for a tool that fetches an outside address, or that changes at once what the public can open or receive.
+- `write_content_file` is now marked destructive, because it replaces the whole file.
+
 ## [0.32.0] - 2026-12-13
 
 ### Changed

@@ -12,7 +12,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
         'Publish a pepita website — deploy / ship / put it live / go live — promoting the current ' +
         'working copy to the public live URL. Docs: https://pepita.dev/developers/#publish_site',
       inputSchema: { slug: z.string() },
-      annotations: { title: 'Publish to live', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Publish to live', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug }) => {
       try {
@@ -33,7 +33,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
         'send to anyone (for review/staging) and update or delete later. ' +
         'Docs: https://pepita.dev/developers/#create_preview',
       inputSchema: { slug: z.string() },
-      annotations: { title: 'Create preview link', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Create preview link', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async ({ slug }) => {
       try {
@@ -53,7 +53,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
         "List a pepita site's active preview / share links (name + URL). " +
         'Docs: https://pepita.dev/developers/#list_previews',
       inputSchema: { slug: z.string() },
-      annotations: { title: 'List previews', readOnlyHint: true }
+      annotations: { title: 'List previews', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -81,6 +81,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
         title: 'Update preview link',
         readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: true,
         idempotentHint: true
       }
     },
@@ -102,7 +103,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
         'Stop serving a pepita site preview / share link. The version stays restorable from History. ' +
         'Docs: https://pepita.dev/developers/#delete_preview',
       inputSchema: { slug: z.string(), name: z.string() },
-      annotations: { title: 'Delete preview link', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete preview link', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, name }) => {
       try {

@@ -20,7 +20,7 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
         'submissions, so a form can report a large count here and no records there. ' +
         'Docs: https://pepita.dev/developers/#get_form_records_count',
       inputSchema: { slug: z.string() },
-      annotations: { title: 'Count form submissions', readOnlyHint: true }
+      annotations: { title: 'Count form submissions', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -54,7 +54,7 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
           .optional()
           .describe(`return all records even if there are more than ${FORM_RECORDS_PAGE} — only after asking the user`)
       },
-      annotations: { title: 'Read form submissions', readOnlyHint: true }
+      annotations: { title: 'Read form submissions', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -88,7 +88,7 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
         live: z.boolean().optional().describe("download the published site's submissions"),
         preview: z.string().optional().describe("download one preview link's submissions, by its name")
       },
-      annotations: { title: 'Download form submissions', readOnlyHint: true }
+      annotations: { title: 'Download form submissions', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, form_name, format, live, preview }) => {
       try {

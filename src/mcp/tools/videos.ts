@@ -82,7 +82,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
         'minute from the workspace owner\'s balance, so tell them before they upload. ' +
         'Docs: https://pepita.dev/developers/#list_videos',
       inputSchema: { slug: z.string().describe('the site slug') },
-      annotations: { title: 'List videos', readOnlyHint: true }
+      annotations: { title: 'List videos', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -108,7 +108,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
         'hour and is a bearer secret — do not publish it in the site. ' +
         'Docs: https://pepita.dev/developers/#get_video_original_url',
       inputSchema: { slug: z.string(), id: z.string().describe('the asset id from list_videos') },
-      annotations: { title: 'Get video original URL', readOnlyHint: true }
+      annotations: { title: 'Get video original URL', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, id }) => {
       try {
@@ -146,6 +146,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
         title: 'Rename video',
         readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
         idempotentHint: true
       }
     },
@@ -176,7 +177,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
         'Assets are NOT versioned: restoring an old site version will not bring it back, and any page ' +
         'referencing it stops playing. Docs: https://pepita.dev/developers/#delete_video',
       inputSchema: { slug: z.string(), id: z.string().describe('the asset id from list_videos') },
-      annotations: { title: 'Delete video', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete video', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, id }) => {
       try {

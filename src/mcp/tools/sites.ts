@@ -35,7 +35,7 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
         'The entry point — call this first to get the slug the other tools need (the slug is the ' +
         "site's tag and never changes; the name in quotes is what the owner calls it). Docs: https://pepita.dev/developers/#list_sites",
       inputSchema: {},
-      annotations: { title: 'List sites', readOnlyHint: true }
+      annotations: { title: 'List sites', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async () => {
       try {
@@ -101,7 +101,7 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
           .optional()
           .describe('the workspace to create it in: its exact name as list_sites shows it, or its id')
       },
-      annotations: { title: 'Create site', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Create site', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async ({ name, allow_embedding, block_ai_crawlers, workspace }) => {
       try {
@@ -142,7 +142,7 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
         'email template you did not ask about is one you will treat as absent, and this is one ' +
         'cheap call rather than five. Docs: https://pepita.dev/developers/#get_site_status',
       inputSchema: { slug: z.string().describe('the site slug') },
-      annotations: { title: 'Get site status', readOnlyHint: true }
+      annotations: { title: 'Get site status', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {

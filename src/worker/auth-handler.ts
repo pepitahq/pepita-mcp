@@ -47,6 +47,10 @@ interface AuthEnv {
 
 const SCOPES = ['sites:read', 'sites:write'];
 
+/** Proves to OpenAI's plugin directory that we control this hostname. Public by
+ *  design, not a secret. The directory expects the exact token and nothing else. */
+const OPENAI_APPS_CHALLENGE = 'ESymXNw1trKODPGkpzTg-Enztj1ON50WKIZx4QgkT0I';
+
 function b64urlEncode(s: string): string {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -74,6 +78,11 @@ export default {
         // The deep twin of /health: exercises route → worker → APP binding →
         // app → answer, gated by STATUS_PROBE_SECRET.
         return handleProbe(request, env);
+      case '/.well-known/openai-apps-challenge':
+        return new Response(OPENAI_APPS_CHALLENGE, {
+          status: 200,
+          headers: { 'content-type': 'text/plain; charset=utf-8' }
+        });
       default:
         return new Response('not found', { status: 404 });
     }

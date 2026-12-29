@@ -17,7 +17,7 @@ export function registerGuideTools(server: McpServer, client: PepitaApi): void {
         'FIRST, then write the files it prescribes. ' +
         'Docs: https://pepita.dev/developers/#get_building_guide',
       inputSchema: { topic: z.enum(GUIDE_TOPICS) },
-      annotations: { title: 'How to build on pepita', readOnlyHint: true }
+      annotations: { title: 'How to build on pepita', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ topic }) => {
       // The text is served by pepita, beside the contracts its in-editor AI uses.

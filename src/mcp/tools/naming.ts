@@ -58,6 +58,7 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
         title: 'Create form',
         readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
         idempotentHint: false
       }
     },
@@ -93,6 +94,7 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
         title: 'Create collection',
         readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
         idempotentHint: false
       }
     },
@@ -136,6 +138,7 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
         title: 'Set name',
         readOnlyHint: false,
         destructiveHint: false,
+        openWorldHint: false,
         idempotentHint: true
       }
     },

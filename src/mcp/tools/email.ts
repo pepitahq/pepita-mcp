@@ -13,7 +13,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         "List a pepita site's confirmation-email templates — one per form, matched by the form's " +
         '_form name. Docs: https://pepita.dev/developers/#list_email_templates',
       inputSchema: { slug: z.string() },
-      annotations: { title: 'List email templates', readOnlyHint: true }
+      annotations: { title: 'List email templates', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -34,7 +34,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         'submission in BOTH the subject and the body — HTML-escaped in the body, as-is in the ' +
         'plain-text subject. Docs: https://pepita.dev/developers/#read_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
-      annotations: { title: 'Read email template', readOnlyHint: true }
+      annotations: { title: 'Read email template', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, form_name }) => {
       try {
@@ -81,7 +81,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
           ),
         expected_sha: z.string().optional()
       },
-      annotations: { title: 'Write email template', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Write email template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async (args) => {
       try {
@@ -102,7 +102,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         'is what makes those edits the email a visitor actually gets. Safe to call when nothing is ' +
         'pending: it reports that instead of failing. Docs: https://pepita.dev/developers/#save_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
-      annotations: { title: 'Save email template', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Save email template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async ({ slug, form_name }) => {
       try {
@@ -121,7 +121,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         "Delete a form's confirmation-email template — confirmation emails for that form STOP going " +
         'out immediately. Docs: https://pepita.dev/developers/#delete_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
-      annotations: { title: 'Delete email template', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete email template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, form_name }) => {
       try {
@@ -147,7 +147,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         'editor, under Forms, since a model has no practical way to hand over image bytes. ' +
         'Docs: https://pepita.dev/developers/#list_email_template_images',
       inputSchema: { slug: z.string(), form_name: z.string() },
-      annotations: { title: 'List email template images', readOnlyHint: true }
+      annotations: { title: 'List email template images', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, form_name }) => {
       try {
@@ -171,7 +171,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         form_name: z.string(),
         name: z.string().describe('the image name from list_email_template_images, e.g. "hero.jpg"')
       },
-      annotations: { title: 'Delete email template image', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete email template image', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, form_name, name }) => {
       try {

@@ -21,7 +21,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
         state: z.enum(['unsaved', 'live']).optional(),
         preview: z.string().optional().describe('a preview name from list_previews')
       },
-      annotations: { title: 'List files', readOnlyHint: true }
+      annotations: { title: 'List files', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, state, preview }) => {
       try {
@@ -51,7 +51,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
         state: z.enum(['unsaved', 'live']).optional(),
         preview: z.string().optional().describe('a preview name from list_previews')
       },
-      annotations: { title: 'Read file', readOnlyHint: true }
+      annotations: { title: 'Read file', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, path, state, preview }) => {
       try {
@@ -81,7 +81,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
         path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". Never a leading slash: that is a URL, not a file path. A write carrying one is turned down, and the reply names the corrected path'),
         content: z.string()
       },
-      annotations: { title: 'Write file', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Write file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async ({ slug, path, content }) => {
       try {
@@ -142,7 +142,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
           .describe('the exact text to replace, copied from read_site_file — must occur exactly once'),
         new_str: z.string().describe('what to put in its place; empty string deletes the snippet')
       },
-      annotations: { title: 'Edit file', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Edit file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async ({ slug, path, old_str, new_str }) => {
       try {
@@ -222,7 +222,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
           .optional()
           .describe('"working" (default, unpublished), "live", or "preview:<name>"')
       },
-      annotations: { title: 'Read a page as served', readOnlyHint: true }
+      annotations: { title: 'Read a page as served', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, path, state }) => {
       try {
@@ -278,7 +278,7 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
         'site is next published. Ask the owner first unless they asked for it in as many words. ' +
         'Docs: https://pepita.dev/developers/#delete_site_file',
       inputSchema: { slug: z.string(), path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". A leading slash makes it a URL rather than a file path, so nothing new is written that way — but a file already stored at such a path is still readable and deletable at exactly that path') },
-      annotations: { title: 'Delete a site file', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete a site file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async ({ slug, path }) => {
       try {

@@ -115,7 +115,7 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
         'file is there from the moment its upload finishes, and publishing does not touch it. ' +
         'Docs: https://pepita.dev/developers/#list_storage_files',
       inputSchema: { slug: z.string().describe('the site slug') },
-      annotations: { title: 'List Storage files', readOnlyHint: true }
+      annotations: { title: 'List Storage files', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug }) => {
       try {
@@ -167,7 +167,7 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
       },
       // ⛔ It mints a credential (the link), so it is a write, but it changes
       // nothing on the site: not destructive.
-      annotations: { title: 'Create upload link', readOnlyHint: false, destructiveHint: false },
+      annotations: { title: 'Create upload link', readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       // MCP Apps: a host that supports them renders this resource with the result.
       _meta: { ui: { resourceUri: UPLOAD_UI_URI } }
     },
@@ -192,7 +192,7 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
         'to its address breaks. A deleted file may still be served from cache for up to an hour. ' +
         'Docs: https://pepita.dev/developers/#delete_storage_file',
       inputSchema: { slug: z.string(), id: z.string().describe('the file id from list_storage_files') },
-      annotations: { title: 'Delete Storage file', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete Storage file', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, id }) => {
       try {

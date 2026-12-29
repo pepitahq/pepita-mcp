@@ -66,7 +66,7 @@ describe('tool descriptions', () => {
  *  three are typed, so a tool wrongly advertising itself as destructive can't
  *  slip past — the type has to be able to express the field. */
 interface RegisteredConfig {
-  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean };
+  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean; openWorldHint?: boolean };
 }
 
 function registeredConfigs(): Map<string, RegisteredConfig> {
@@ -268,6 +268,41 @@ describe('directory-facing annotations', () => {
     for (const [name, cfg] of configs) {
       expect(cfg.annotations?.title, name).toBeTruthy();
     }
+  });
+
+  // OpenAI's plugin directory refuses a tool that leaves any of the three out.
+  it('every tool states all three hints, and no read-only tool is destructive', () => {
+    for (const [name, cfg] of configs) {
+      for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) {
+        expect(typeof cfg.annotations?.[hint], `${name} ${hint}`).toBe('boolean');
+      }
+      if (cfg.annotations?.readOnlyHint) expect(cfg.annotations.destructiveHint, name).toBe(false);
+    }
+  });
+
+  it('openWorldHint marks exactly the tools that reach outside the account or change what the public gets', () => {
+    const open = [...configs].filter(([, c]) => c.annotations?.openWorldHint).map(([n]) => n);
+    expect(open.sort()).toEqual([
+      'add_content_image',
+      'create_preview',
+      'create_site',
+      'create_upload_link',
+      'delete_content_record',
+      'delete_content_template',
+      'delete_email_template',
+      'delete_email_template_image',
+      'delete_preview',
+      'delete_storage_file',
+      'delete_video',
+      'publish_content_record',
+      'publish_site',
+      'save_content_template',
+      'save_email_template',
+      'unpublish_content_record',
+      'update_content_record',
+      'update_preview',
+      'write_email_template'
+    ]);
   });
 
   it('every non-read-only tool states destructiveHint explicitly', () => {

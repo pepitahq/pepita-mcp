@@ -82,7 +82,7 @@ Tools marked *read-only* change nothing. Tools marked *destructive* overwrite or
 | `save_content_template` | Save content template | |
 | `delete_content_template` | Delete content template | destructive |
 | `read_content_file` | Read a collection file | read-only |
-| `write_content_file` | Write a collection file | |
+| `write_content_file` | Write a collection file | destructive |
 | `list_content_records` | List content items | read-only |
 | `add_content_records` | Add content items | |
 | `update_content_record` | Update content item | destructive |

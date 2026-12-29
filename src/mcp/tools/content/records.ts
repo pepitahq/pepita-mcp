@@ -44,7 +44,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         title: 'Add a picture from a URL',
         readOnlyHint: false,
         destructiveHint: false,
-        // The one tool here that reaches an address nobody at pepita chose.
+        // It fetches an address nobody at pepita chose.
         openWorldHint: true
       }
     },
@@ -75,7 +75,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         title: 'Get a picture upload link',
         // It MINTS a credential — nothing is stored, but this is not a read.
         readOnlyHint: false,
-        destructiveHint: false
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async ({ slug, name }) => {
@@ -106,7 +107,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
           .optional()
           .describe("list oldest first instead of newest — how to reach a full collection's far end")
       },
-      annotations: { title: 'List content items', readOnlyHint: true }
+      annotations: { title: 'List content items', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -139,7 +140,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
           .array(z.record(z.string(), z.unknown()))
           .describe('the items, each keyed by the template\'s field names; "title" is required')
       },
-      annotations: { title: 'Add content items', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Add content items', readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -166,7 +167,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         id: z.string().describe('the item id from list_content_records'),
         data: z.record(z.string(), z.unknown()).describe("the item's full replacement data")
       },
-      annotations: { title: 'Update content item', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Update content item', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async (args) => {
       try {
@@ -191,7 +192,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         name: z.string(),
         id: z.string().describe('the item id from list_content_records')
       },
-      annotations: { title: 'Publish content item', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Publish content item', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async (args) => {
       try {
@@ -215,7 +216,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         name: z.string(),
         id: z.string().describe('the item id from list_content_records')
       },
-      annotations: { title: 'Unpublish content item', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Unpublish content item', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
     async (args) => {
       try {
@@ -240,7 +241,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         name: z.string(),
         id: z.string().describe('the item id from list_content_records')
       },
-      annotations: { title: 'Delete content item', readOnlyHint: false, destructiveHint: true }
+      annotations: { title: 'Delete content item', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async (args) => {
       try {

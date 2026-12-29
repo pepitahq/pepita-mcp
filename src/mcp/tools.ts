@@ -19,6 +19,12 @@
  * clients that display it, and the annotation one for the Directory check. Every
  * non-read-only tool also states `destructiveHint` explicitly (it defaults to
  * `true`, so a safe write left unset is wrongly flagged destructive).
+ *
+ * OpenAI's plugin directory wants all three hints stated on EVERY tool, read-only
+ * ones included. `openWorldHint` is true when a call fetches an outside address,
+ * or changes at once what the public can open or receive (the live site, a preview
+ * link, a stored file, a confirmation email). Reading the account and editing the
+ * working copy are false. `tools.test.ts` pins the list.
  */
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { STORAGE_MAX_FILE_BYTES, formatBytes, type PepitaApi } from '../platform';

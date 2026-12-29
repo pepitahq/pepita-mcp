@@ -30,7 +30,7 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
         'was open. Each step has an id, what it did, who made it, its files, and whether it is done or ' +
         'undone. Works only while the user has the site open in the editor.',
       inputSchema: { slug: z.string(), limit: z.number().int().min(1).max(200).optional() },
-      annotations: { title: 'List undo history', readOnlyHint: true }
+      annotations: { title: 'List undo history', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, limit }) => {
       try {
@@ -51,7 +51,7 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
         'changed again since, nothing is undone and the answer names the file. Works only while the user ' +
         'has the site open in the editor. Like any change, it is live only after publish_site.',
       inputSchema: { slug: z.string(), id: z.string().optional().describe('a step id from list_undo_history') },
-      annotations: { title: 'Undo a step', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Undo a step', readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, id }) => {
       try {
@@ -71,7 +71,7 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
         'be redone once a new change was made after it was undone. Works only while the user has the site ' +
         'open in the editor.',
       inputSchema: { slug: z.string(), id: z.string().optional().describe('a step id from list_undo_history') },
-      annotations: { title: 'Redo a step', readOnlyHint: false, destructiveHint: false }
+      annotations: { title: 'Redo a step', readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async ({ slug, id }) => {
       try {

@@ -68,6 +68,16 @@ describe('auth-handler default export — the pathname dispatcher', () => {
     expect(res.status).toBe(401);
   });
 
+  it('answers the OpenAI domain check with the bare token as plain text', async () => {
+    const res = await authHandler.fetch(
+      new Request('https://mcp.test/.well-known/openai-apps-challenge'),
+      minimalEnv()
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^text\/plain/);
+    expect(await res.text()).toBe('ESymXNw1trKODPGkpzTg-Enztj1ON50WKIZx4QgkT0I');
+  });
+
   it('an unrelated path still falls through to the 404 default', async () => {
     const res = await authHandler.fetch(new Request('https://mcp.test/nonexistent'), minimalEnv());
     expect(res.status).toBe(404);
