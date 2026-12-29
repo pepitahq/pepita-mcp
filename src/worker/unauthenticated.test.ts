@@ -12,6 +12,7 @@ function worker() {
       tokenEndpoint: '/token',
       clientRegistrationEndpoint: '/register',
       defaultHandler: { fetch: async () => new Response('default') },
+      resourceMetadata: { resource: 'https://mcp.test/mcp' },
       onError: onOAuthError
     })
   );

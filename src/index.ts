@@ -36,6 +36,9 @@ export default withUnauthenticatedLog(new OAuthProvider({
   clientRegistrationEndpoint: '/register',
   defaultHandler: authHandler,
   scopesSupported: ['sites:read', 'sites:write'],
+  // ⛔ The audience every sign-in is bound to, compared exactly. Stored sign-ins
+  // carry this value, so changing it signs everyone out.
+  resourceMetadata: { resource: 'https://mcp.pepita.dev/mcp' },
   // The bare-request 401 is a handshake step, not a warning (unauthenticated.ts).
   onError: onOAuthError
 }));

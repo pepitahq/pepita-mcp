@@ -37,7 +37,8 @@ function setup() {
     tokenEndpoint: '/token',
     clientRegistrationEndpoint: '/register',
     defaultHandler: authHandler as never,
-    scopesSupported: ['sites:read', 'sites:write']
+    scopesSupported: ['sites:read', 'sites:write'],
+    resourceMetadata: { resource: `${ORIGIN}/mcp` }
   });
   const env = {
     OAUTH_KV: memoryKv(),
@@ -108,5 +109,32 @@ describe('a sign-in from start to finish', () => {
     const { access_token } = (await token.json()) as { access_token: string };
     const res = await send('/mcp', { method: 'POST', headers: { authorization: `Bearer ${access_token}` } });
     expect(await res.json()).toMatchObject({ pepitaToken: 'pepita-token' });
+  });
+});
+
+describe('a sign-in request that is wrong', () => {
+  it('answers 400 when the client is unknown, and sends nobody anywhere', async () => {
+    const res = await setup()('/authorize?response_type=code&client_id=nope&redirect_uri=https://evil.example/cb');
+    expect(res.status).toBe(400);
+    expect(res.headers.get('location')).toBeNull();
+  });
+
+  it('accepts only S256 PKCE, and tells the client so', async () => {
+    const send = setup();
+    const reg = await send('/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ client_name: 'Test', redirect_uris: [CLAUDE], token_endpoint_auth_method: 'none' })
+    });
+    const { client_id } = (await reg.json()) as { client_id: string };
+    const q = new URLSearchParams({
+      response_type: 'code', client_id, redirect_uri: CLAUDE, state: 's',
+      code_challenge: VERIFIER, code_challenge_method: 'plain'
+    });
+    const res = await send(`/authorize?${q}`);
+    expect(res.status).toBe(302);
+    const back = new URL(res.headers.get('location')!);
+    expect(back.origin + back.pathname).toBe(CLAUDE);
+    expect(back.searchParams.get('error')).toBe('invalid_request');
   });
 });

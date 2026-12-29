@@ -4,6 +4,12 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.32.2] - 2026-12-29
+
+### Security
+
+- **OAuth provider 1.4.2:** every sign-in is bound to `https://mcp.pepita.dev/mcp`, and only S256 PKCE is accepted. A malformed sign-in request gets a 400, or an OAuth error sent back to the client, instead of a server error. Existing sign-ins keep working.
+
 ## [0.32.1] - 2026-12-29
 
 ### Added

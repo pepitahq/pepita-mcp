@@ -1,4 +1,4 @@
-import type { OAuthHelpers, AuthRequest } from '@cloudflare/workers-oauth-provider';
+import { AuthorizationError, type OAuthHelpers, type AuthRequest } from '@cloudflare/workers-oauth-provider';
 import {
   MCP_CONSENT_CLIENT_PARAM,
   MCP_CONSENT_SIG_PARAM,
@@ -90,8 +90,15 @@ export default {
 };
 
 async function handleAuthorize(request: Request, env: AuthEnv, url: URL): Promise<Response> {
-  // Parse + validate the incoming OAuth request (throws on malformed).
-  const oauthReq = await env.OAUTH_PROVIDER.parseAuthRequest(request);
+  let oauthReq: AuthRequest;
+  try {
+    oauthReq = await env.OAUTH_PROVIDER.parseAuthRequest(request);
+  } catch (e) {
+    if (!(e instanceof AuthorizationError)) throw e;
+    // The client hears about it only when its redirect URI was verified.
+    if (e.redirectTo) return Response.redirect(e.redirectTo, 302);
+    return new Response('invalid authorization request', { status: 400 });
+  }
   // Round-trip the whole request object through the app via `state`.
   const state = b64urlEncode(JSON.stringify(oauthReq));
   // Tell the consent page who is asking and where the token will go, signed
