@@ -112,6 +112,23 @@ async function handleAuthorize(request: Request, env: AuthEnv, url: URL): Promis
   return Response.redirect(appAuthorize.toString(), 302);
 }
 
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Whether a request may return to `asked`, given what its client registered.
+ *  Exact, except the port on this computer: an app there listens on whichever
+ *  port is free (RFC 8252 §7.3), and the OAuth provider allows the same. */
+export function redirectMatches(registered: string, asked: string): boolean {
+  if (registered === asked) return true;
+  try {
+    const [a, b] = [new URL(registered), new URL(asked)];
+    if (a.protocol !== 'http:' || !LOOPBACK.has(a.hostname)) return false;
+    a.port = b.port = '';
+    return a.href === b.href;
+  } catch {
+    return false;
+  }
+}
+
 /** The OAuth request that `state` carries, when it parses and names a client this
  *  server registered; null otherwise. */
 async function requestFromState(env: AuthEnv, state: string): Promise<AuthRequest | null> {
@@ -123,7 +140,7 @@ async function requestFromState(env: AuthEnv, state: string): Promise<AuthReques
   }
   if (oauthReq?.responseType !== 'code' || typeof oauthReq.clientId !== 'string') return null;
   const client = await env.OAUTH_PROVIDER.lookupClient(oauthReq.clientId);
-  return client?.redirectUris.includes(oauthReq.redirectUri) ? oauthReq : null;
+  return client?.redirectUris.some((r) => redirectMatches(r, oauthReq.redirectUri)) ? oauthReq : null;
 }
 
 async function handleCallback(request: Request, env: AuthEnv, url: URL): Promise<Response> {

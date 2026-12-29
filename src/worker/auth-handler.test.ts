@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MCP_CONSENT_CLIENT_PARAM, MCP_CONSENT_SIG_PARAM, verifyMcpConsent } from '../platform';
-import authHandler from './auth-handler.js';
+import authHandler, { redirectMatches } from './auth-handler.js';
 
 /**
  * `probe.test.ts` calls `handleProbe` directly, so
@@ -193,5 +193,22 @@ describe('GET /callback — the code is spent only on a request this server made
     expect(res.status).toBe(400);
     expect(exchanges).toEqual([]);
     expect(completed).toEqual([]);
+  });
+});
+
+describe('redirectMatches', () => {
+  it.each([
+    ['https://claude.ai/cb', 'https://claude.ai/cb', true],
+    ['http://localhost:3000/cb', 'http://localhost:4000/cb', true],
+    ['http://[::1]:3000/cb', 'http://[::1]:4000/cb', true],
+    ['https://claude.ai/cb', 'https://claude.ai:8443/cb', false],
+    ['http://localhost:3000/cb', 'http://localhost:4000/other', false],
+    ['http://localhost:3000/cb', 'http://127.0.0.1:3000/cb', false],
+    ['http://localhost:3000/cb', 'http://evil.example:3000/cb', false],
+    ['http://localhost:3000/cb', 'http://user@localhost:4000/cb', false],
+    ['http://evil.example/cb', 'http://evil.example:81/cb', false],
+    ['http://localhost:3000/cb', 'nonsense', false]
+  ])('%s, asked for %s: %s', (registered, asked, want) => {
+    expect(redirectMatches(registered, asked)).toBe(want);
   });
 });

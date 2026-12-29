@@ -15,6 +15,10 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 - Every tool now states `readOnlyHint`, `destructiveHint` and `openWorldHint`. `openWorldHint` is true for a tool that fetches an outside address, or that changes at once what the public can open or receive.
 - `write_content_file` is now marked destructive, because it replaces the whole file.
 
+### Fixed
+
+- **Sign-in:** an app on your computer, such as Claude Code, can finish signing in on a different local port than the one it registered. 0.32.0 answered "invalid state".
+
 ## [0.32.0] - 2026-12-13
 
 ### Changed
