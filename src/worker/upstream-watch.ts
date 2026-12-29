@@ -47,7 +47,7 @@ export function pathOf(input: RequestInfo | URL): string {
   }
 }
 
-/** The tail line AND the `errors.detail` — one sentence, written once so the
+/** The tail line AND the reported detail — one sentence, written once so the
  *  two layers cannot describe the same failure differently. */
 export function failureLine(f: UpstreamFailure): string {
   const what = f.status !== null ? `status ${f.status}` : `threw ${f.error}`;

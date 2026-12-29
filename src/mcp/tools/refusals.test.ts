@@ -89,7 +89,7 @@ describe('a permission_denied answer, in every tool family', () => {
     );
   });
 
-  it('names no vendor, plan or price (rule 11)', () => {
+  it('names no vendor, plan or price', () => {
     for (const [, tool] of CASES) expect(refusalText(tool)).not.toMatch(/plan|price|\$|credit|upgrade/i);
   });
 });
