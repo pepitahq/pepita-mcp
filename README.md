@@ -27,13 +27,32 @@ You need a pepita account. Sign-in happens in your browser the first time a clie
 claude mcp add --transport http pepita https://mcp.pepita.dev/mcp
 ```
 
+Or install the [plugin](plugins/claude/), which adds the same server and a skill for working with pepita sites:
+
+```
+/plugin install pepita --marketplace pepitahq/pepita-mcp
+```
+
 **Any other client** that supports remote MCP servers over Streamable HTTP with OAuth: point it at `https://mcp.pepita.dev/mcp`. The client discovers the authorization server from `/.well-known/oauth-authorization-server` and registers itself.
 
 To disconnect a client, remove its token under **Settings → Connected devices** in pepita, or remove the connector in the client.
 
 ## What it can do
 
-Start a conversation with something like *"List my pepita sites"*, *"Add a contact form with a confirmation email to my site"* or *"Make a preview link of the new pricing page"*.
+Three things to try:
+
+> **"Build a one-page website for my bakery on pepita, with our opening hours and a map link."**
+> Creates the site, writes its pages and tells you it isn't live yet. Ask for a preview link or say "publish it".
+
+> **"Add a contact form to my pepita site and send people a confirmation email."**
+> Reads your page, adds the form in its style, and writes the email. Submissions are collected by pepita, and you can ask for them later.
+
+> **"Make a preview link of my site with a new pricing page, but don't publish it."**
+> Adds the page to your working copy and returns a link you can share. Your live site stays as it is.
+
+![The upload panel that create_upload_link shows inside the chat, asking for a price list and a logo](.github/assets/upload-panel.png)
+
+*When a site needs a file from you, a client that supports MCP Apps shows this panel in the chat.*
 
 Each tool is scoped to the sites your account can reach, and your role in a workspace decides which changes you may make. Nothing goes live until something is published: file writes change your working copy, content items are created as drafts, and `publish_site` / `publish_content_record` make them live. Preview links show work in progress without publishing it.
 
@@ -105,6 +124,18 @@ The server also offers one [MCP Apps](https://modelcontextprotocol.io/docs/exten
 
 The full tool reference, with examples, is at [pepita.dev/developers](https://pepita.dev/developers/).
 
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| The client says pepita needs authentication | Sign in again. In Claude Code, run `/mcp` and choose pepita. |
+| `invalid state` or `exchange failed` in the browser | The sign-in went stale or was already used. Start it again from the client. |
+| A site is missing from the list | Check which pepita account you signed in with, and that it's a member of the site's workspace. |
+| A change isn't on the live site | It's in the working copy, or the content item is a draft. Ask to publish it. |
+| A tool is reported as unknown | The client holds an old tool list. Reconnect pepita in the client. |
+
+For anything else, see [pepita support](https://pepita.dev/support/), or [open an issue](https://github.com/pepitahq/pepita-mcp/issues) for a problem with this server.
+
 ## Your data
 
 The server holds no site content. Every tool call is forwarded to pepita's API with a token tied to your account, and pepita applies the same permissions as in its editor. The server stores only the OAuth grant (an encrypted token record), so it can recognise your client on the next call.
@@ -165,7 +196,7 @@ A change that needs a new app endpoint ships the app first. The app keeps every 
 
 ### Releasing
 
-The version lives in `package.json`, `server.json` and `SERVER_VERSION` (`src/mcp/version.ts`), and a test keeps them equal. Record the release in [CHANGELOG.md](CHANGELOG.md).
+The version lives in `package.json`, `server.json` `SERVER_VERSION` (`src/mcp/version.ts`) and the manifests in [`plugins/`](plugins/), and tests keep them equal. Record the release in [CHANGELOG.md](CHANGELOG.md).
 
 Deploying is what reaches users, because the tool list is served at runtime. Publishing `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io) only updates the listing. Maintainers publish with `mcp-publisher`, authenticated by the `mcp.pepita.dev` DNS key.
 

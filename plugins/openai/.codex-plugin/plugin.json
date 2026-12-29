@@ -1,0 +1,107 @@
+{
+  "name": "pepita",
+  "version": "0.32.1",
+  "description": "Build, edit, preview and publish websites hosted on pepita.",
+  "author": {
+    "name": "Pepita",
+    "email": "contact@pepita.dev",
+    "url": "https://pepita.dev/"
+  },
+  "homepage": "https://pepita.dev/developers/",
+  "repository": "https://github.com/pepitahq/pepita-mcp",
+  "license": "MIT",
+  "keywords": [
+    "pepita",
+    "website",
+    "site builder",
+    "hosting",
+    "forms",
+    "content"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "interface": {
+    "displayName": "Pepita",
+    "shortDescription": "Build and manage pepita sites",
+    "longDescription": "Build, edit, preview and publish websites hosted on pepita, straight from the conversation. Create a site, write its pages, share a preview link, then publish it to its pepita.page address or a custom domain. The same connection manages what pepita runs for the site: form submissions and confirmation emails, content collections such as a blog or a menu, video, file storage and preview links. Pepita only reaches the sites of the pepita account you sign in with, and nothing goes live until you publish.",
+    "developerName": "Pepita",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://pepita.dev/",
+    "supportURL": "https://pepita.dev/support/",
+    "privacyPolicyURL": "https://pepita.dev/privacy/",
+    "termsOfServiceURL": "https://pepita.dev/terms/",
+    "defaultPrompt": [
+      "Build me a one-page website for my business on pepita.",
+      "Add a contact form to my pepita site.",
+      "Show me a preview of my site before I publish it."
+    ],
+    "brandColor": "#161B1D",
+    "brandColorDark": "#E3E7E8",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the account's sites",
+              "prompt": "Which pepita sites do I have?",
+              "tools_triggered": "list_sites",
+              "expected_behavior": "Lists the test account's sites with their names and addresses, and changes nothing."
+            },
+            {
+              "description": "Edit text on an existing page",
+              "prompt": "On my pepita site, change the homepage headline to \"Fresh bread every morning\".",
+              "tools_triggered": "list_sites, read_site_file, edit_site_file",
+              "expected_behavior": "Reads index.html, replaces only the headline, says the change is in the working copy and not live yet, and links to the page in the editor."
+            },
+            {
+              "description": "Add a new page",
+              "prompt": "Add an About page to my pepita site with a short story of the bakery and link it from the homepage.",
+              "tools_triggered": "list_sites, list_site_files, read_site_file, write_site_file, edit_site_file",
+              "expected_behavior": "Creates about.html in the site's style, adds a link to it on the homepage, and says nothing is live until publish."
+            },
+            {
+              "description": "Share a preview",
+              "prompt": "Make a preview link of my pepita site I can send to a friend.",
+              "tools_triggered": "list_sites, create_preview",
+              "expected_behavior": "Creates a preview link of the current working copy and returns its address; the live site does not change."
+            },
+            {
+              "description": "Publish",
+              "prompt": "Publish my pepita site.",
+              "tools_triggered": "list_sites, publish_site",
+              "expected_behavior": "Publishes the working copy and returns the live address."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A site hosted somewhere else",
+              "prompt": "Fix the CSS of my WordPress blog."
+            },
+            {
+              "description": "Local code with no pepita site",
+              "prompt": "Write a Python script that resizes the images in this folder."
+            },
+            {
+              "description": "General question",
+              "prompt": "What is the difference between HTTP and HTTPS?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release: build, edit, preview and publish pepita sites, and manage their forms, confirmation emails, content collections, videos and storage."
+      }
+    }
+  }
+}

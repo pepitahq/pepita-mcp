@@ -8,6 +8,7 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ### Added
 
+- Plugins for Claude and OpenAI in `plugins/`, one folder per platform. Each bundles the hosted server and a skill. The repository is also a Claude Code marketplace.
 - `/.well-known/openai-apps-challenge` answers OpenAI's domain check for the plugin directory.
 
 ### Changed

@@ -1,0 +1,16 @@
+{
+  "name": "pepita",
+  "displayName": "Pepita",
+  "version": "0.32.1",
+  "description": "Build, edit, preview and publish websites hosted on pepita.",
+  "author": { "name": "Pepita", "email": "contact@pepita.dev", "url": "https://pepita.dev/" },
+  "homepage": "https://pepita.dev/developers/",
+  "repository": "https://github.com/pepitahq/pepita-mcp",
+  "license": "MIT",
+  "keywords": ["pepita", "website", "site builder", "hosting", "forms", "content"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://pepita.dev/developers/",
+  "supportUrl": "https://pepita.dev/support/",
+  "privacyPolicyUrl": "https://pepita.dev/privacy/",
+  "termsOfServiceUrl": "https://pepita.dev/terms/"
+}

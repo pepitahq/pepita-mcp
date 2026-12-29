@@ -1,0 +1,12 @@
+{
+  "name": "pepita",
+  "description": "The official pepita plugin.",
+  "owner": { "name": "Pepita", "email": "contact@pepita.dev" },
+  "plugins": [
+    {
+      "name": "pepita",
+      "source": "./plugins/claude",
+      "description": "Build, edit, preview and publish websites hosted on pepita."
+    }
+  ]
+}

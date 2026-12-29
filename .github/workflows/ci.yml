@@ -37,6 +37,13 @@ jobs:
         env:
           HIDDEN_VENDORS: ${{ secrets.HIDDEN_VENDORS }}
 
+      # The checks Anthropic's plugin directory runs on a submission, minus its
+      # own safety scan. Pinned: a new release can add rules.
+      - name: Claude plugin
+        run: |
+          npx -y @anthropic-ai/claude-code@2.1.336 plugin validate --profile directory plugins/claude
+          npx -y @anthropic-ai/claude-code@2.1.336 plugin validate --strict .
+
       - name: No private references
         run: pnpm check:internal
         env:
