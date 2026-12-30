@@ -1,8 +1,6 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "pepita": {
-      "type": "streamable-http",
       "url": "https://mcp.pepita.dev/mcp",
       "extensions": {
         "com.openai": {
@@ -11,13 +9,8 @@
             "authorizationUrl": "https://mcp.pepita.dev/authorize",
             "tokenUrl": "https://mcp.pepita.dev/token",
             "registrationUrl": "https://mcp.pepita.dev/register",
-            "baseScopes": [
-              "sites:read",
-              "sites:write"
-            ],
-            "client": {
-              "mode": "dcr"
-            }
+            "baseScopes": ["sites:read", "sites:write"],
+            "client": { "mode": "dcr" }
           }
         }
       }

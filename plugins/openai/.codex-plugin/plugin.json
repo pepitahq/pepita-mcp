@@ -1,6 +1,6 @@
 {
   "name": "pepita",
-  "version": "0.32.2",
+  "version": "0.32.3",
   "description": "Build, edit, preview and publish websites hosted on pepita.",
   "author": {
     "name": "Pepita",
@@ -19,7 +19,7 @@
     "content"
   ],
   "skills": "./skills/",
-  "mcpServers": "./mcp.json",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Pepita",
     "shortDescription": "Build and manage pepita sites",
@@ -46,6 +46,7 @@
   },
   "extensions": {
     "com.openai": {
+      "onboardingSkill": "./skills/pepita-setup/SKILL.md",
       "review": {
         "test_cases": {
           "positive": [

@@ -4,6 +4,16 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.32.3] - 2026-12-30
+
+### Added
+
+- The plugins carry a second skill, `pepita-setup`, for a first site.
+
+### Fixed
+
+- **OpenAI plugin:** Codex installed the plugin without its tools, because it dropped the server's entry. The package now uses OpenAI's Codex format, which Codex loads.
+
 ## [0.32.2] - 2026-12-29
 
 ### Security

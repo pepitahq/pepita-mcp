@@ -8,11 +8,11 @@ const json = (f: string) => JSON.parse(readFileSync(url(f), 'utf8'));
 /** Each platform's manifests and server configs, relative to `plugins/<platform>/`. */
 const PLATFORMS: Record<string, { manifests: string[]; servers: string[] }> = {
   claude: { manifests: ['.claude-plugin/plugin.json'], servers: ['.mcp.json'] },
-  openai: { manifests: ['plugin.json', '.codex-plugin/plugin.json'], servers: ['mcp.json'] }
+  openai: { manifests: ['.codex-plugin/plugin.json'], servers: ['.mcp.json'] }
 };
 
 /** Copied into every folder: a directory takes one folder and refuses links out of it. */
-const SHARED = ['skills/pepita/SKILL.md', 'assets/icon.png', 'LICENSE'];
+const SHARED = ['skills/pepita/SKILL.md', 'skills/pepita-setup/SKILL.md', 'assets/icon.png', 'LICENSE'];
 
 const names = Object.keys(PLATFORMS);
 
@@ -22,7 +22,7 @@ describe('the plugins', () => {
     expect(folders.map((e) => e.name).sort()).toEqual([...names].sort());
   });
 
-  it('carries the same skill, icon and license on every platform', () => {
+  it('carries the same skills, icon and license on every platform', () => {
     for (const file of SHARED) {
       const want = readFileSync(url(`plugins/${names[0]}/${file}`));
       for (const p of names) expect(readFileSync(url(`plugins/${p}/${file}`)).equals(want), `${p}/${file}`).toBe(true);
@@ -43,5 +43,24 @@ describe('the plugins', () => {
     const want = json('server.json').remotes[0].url;
     for (const p of names)
       for (const s of PLATFORMS[p].servers) expect(json(`plugins/${p}/${s}`).mcpServers.pepita.url, `${p}/${s}`).toBe(want);
+  });
+
+  it('keeps the OpenAI package in the Codex format, which loads a server that declares sign-in', () => {
+    const files = readdirSync(url('plugins/openai/'));
+    expect(files).not.toContain('plugin.json');
+    expect(files).not.toContain('mcp.json');
+    expect(json('plugins/openai/.codex-plugin/plugin.json').mcpServers).toBe('./.mcp.json');
+    expect(json('plugins/openai/.mcp.json').mcpServers.pepita.extensions['com.openai'].auth.type).toBe('oauth');
+  });
+
+  it('names only tools the server has in its skills', () => {
+    const server = readdirSync(url('src/mcp/'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+      .map((f) => readFileSync(url(`src/mcp/${f}`), 'utf8'))
+      .join('\n');
+    for (const f of SHARED.filter((s) => s.endsWith('SKILL.md'))) {
+      const used = readFileSync(url(`plugins/openai/${f}`), 'utf8').matchAll(/`([a-z]+(?:_[a-z]+)+)`/g);
+      for (const [, tool] of used) expect(server.includes(`'${tool}'`), `${f}: ${tool}`).toBe(true);
+    }
   });
 });
