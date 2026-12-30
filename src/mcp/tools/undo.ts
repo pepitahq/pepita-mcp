@@ -25,10 +25,9 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List undo history',
       description:
-        "List the steps in the user's undo history for a site, newest first: their own edits, deletes " +
-        'and pastes, the editor AI\'s replies, and changes made through this connector while the editor ' +
-        'was open. Each step has an id, what it did, who made it, its files, and whether it is done or ' +
-        'undone. Works only while the user has the site open in the editor.',
+        "List a site's undo steps, newest first: the user's edits, the editor AI's changes, and changes " +
+        'made here while the editor was open. Works only while the user has the site open in the ' +
+        'editor.',
       inputSchema: { slug: z.string(), limit: z.number().int().min(1).max(200).optional() },
       annotations: { title: 'List undo history', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -46,10 +45,9 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Undo a step',
       description:
-        "Undo one step of the user's undo history, putting its files back as they were. Without an id, " +
-        'the newest step. Later steps that changed the same files are undone with it. If a file was ' +
-        'changed again since, nothing is undone and the answer names the file. Works only while the user ' +
-        'has the site open in the editor. Like any change, it is live only after publish_site.',
+        'Undo one step, by default the newest. Later steps that changed the same files are undone too. ' +
+        'If a file has changed since, nothing is undone. Works only while the user has the site open in ' +
+        'the editor.',
       inputSchema: { slug: z.string(), id: z.string().optional().describe('a step id from list_undo_history') },
       annotations: { title: 'Undo a step', readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
@@ -67,9 +65,8 @@ export function registerUndoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Redo a step',
       description:
-        'Redo a step that was undone. Without an id, the step undone most recently. A step can no longer ' +
-        'be redone once a new change was made after it was undone. Works only while the user has the site ' +
-        'open in the editor.',
+        'Redo an undone step, by default the one undone last. Not possible after a newer change. Works ' +
+        'only while the user has the site open in the editor.',
       inputSchema: { slug: z.string(), id: z.string().optional().describe('a step id from list_undo_history') },
       annotations: { title: 'Redo a step', readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },

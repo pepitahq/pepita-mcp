@@ -22,23 +22,16 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Add a picture from a URL',
       description:
-        "Fetch a picture from a public web address into a content collection's images and get " +
-        'back the pepita address for it. An {{image:}} field in a content template accepts ONLY ' +
-        'that address, so this is how a picture gets into a record: call this first, then write ' +
-        "the returned url as the field's value, verbatim. Use it when the owner gives you a link " +
-        'to a picture, or when importing content whose images are already on the web. It stores ' +
-        'the picture only — the record is still yours to write. If the owner has the file on ' +
-        'their own machine instead, use get_content_image_upload_url. ' +
+        "Copy a picture from a public web address into a collection's images and get its pepita " +
+        'address. An {{image:}} field accepts ONLY that address: write it into the item exactly as ' +
+        'returned. For a file on this machine, use get_content_image_upload_url. ' +
         'Docs: https://pepita.dev/developers/#add_content_image',
       inputSchema: {
         slug: z.string(),
         name: z.string().describe('the content collection'),
         url: z
           .string()
-          .describe(
-            'a public http(s) address of the picture. It has to be reachable from the open web — ' +
-              'a link behind a login, or one on a private network, cannot be fetched.'
-          )
+          .describe('a public http(s) address, reachable without a login')
       },
       annotations: {
         title: 'Add a picture from a URL',
@@ -62,13 +55,10 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Get a picture upload link',
       description:
-        'Get a short-lived address that accepts ONE picture file uploaded straight from this ' +
-        "machine, for a content collection's images. Use it when the picture is a FILE you can " +
-        'reach — on disk, or one you can run a command to send — rather than a public web ' +
-        'address; for a link, use add_content_image instead. The address needs no other ' +
-        'credential and expires in minutes; POST the raw bytes to it and the reply carries the ' +
-        "pepita url to write into the record's image field. If you cannot run commands, hand the " +
-        'returned line to the person you are working with. ' +
+        "Get a short-lived address for uploading ONE picture file from this machine into a collection's " +
+        "images. POST the raw bytes to it; the reply has the url for the item's image field. If you " +
+        'cannot run commands, give the returned line to the user. For a web address, use ' +
+        'add_content_image. ' +
         'Docs: https://pepita.dev/developers/#get_content_image_upload_url',
       inputSchema: { slug: z.string(), name: z.string().describe('the content collection') },
       annotations: {
@@ -94,10 +84,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'List content items',
       description:
-        "One collection's items, newest first — the same order a page renders them in. Read this " +
-        'before editing or deleting an item: an item is addressed by its id, and the ids only come ' +
-        'from here. Pass oldest true to list from the other end, which is the only way to reach ' +
-        'the old items in a collection that has hit its limit. ' +
+        "List a collection's items, newest first, with each one's id and whether it is a draft or " +
+        'published. ' +
         'Docs: https://pepita.dev/developers/#list_content_records',
       inputSchema: {
         slug: z.string(),
@@ -105,7 +93,7 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
         oldest: z
           .boolean()
           .optional()
-          .describe("list oldest first instead of newest — how to reach a full collection's far end")
+          .describe("oldest first; the only way to reach the old items of a full collection")
       },
       annotations: { title: 'List content items', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -123,15 +111,10 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Add content items',
       description:
-        'Add items to a collection — an ARRAY, so many in one call. Each item is a JSON object ' +
-        'whose keys are the field names the TEMPLATE names: call read_content_template first, ' +
-        'because a field the template does not name is refused rather than stored. ONE field is ' +
-        'always required: "title", whether or not the template writes {{title}} — it is what the ' +
-        "item's web address is made from. Every value is a string; a repeating group's value is " +
-        'an array of string-only row objects. ALL of them land or NONE do, and a refusal names ' +
-        'every bad item by its position, so there is nothing to resume from. Items are created ' +
-        'as DRAFTS: visible in the editor and on preview links, and NOT on the live site until ' +
-        'publish_content_record is called for them. ' +
+        'Add items to a collection: an ARRAY, so many in one call. ALL of them are added or NONE. ' +
+        "Keys are the template's field names, so call read_content_template first; unknown fields are " +
+        'refused. "title" is always required. Values are strings; a repeating group is an array of ' +
+        'rows. Items are created as DRAFTS, NOT on the live site until publish_content_record. ' +
         'Docs: https://pepita.dev/developers/#add_content_records',
       inputSchema: {
         slug: z.string(),
@@ -156,10 +139,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Update content item',
       description:
-        "Replace one existing item's data. `data` is the WHOLE item, not a patch — anything you " +
-        'leave out is gone from it. Get the id from list_content_records. Editing never ' +
-        'publishes or unpublishes an item: a draft stays a draft, and a published item stays ' +
-        'published with its new text live at once. ' +
+        "Replace one item's data. `data` is the WHOLE item: anything left out is lost. A draft stays a " +
+        'draft; a published item changes on the live site at once. ' +
         'Docs: https://pepita.dev/developers/#update_content_record',
       inputSchema: {
         slug: z.string(),
@@ -183,10 +164,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Publish content item',
       description:
-        'Put one item on the live site. New items are DRAFTS — they show in the owner\'s editor ' +
-        'and on preview links, and are not on the published site until this is called. Takes ' +
-        'effect immediately. Get the id from list_content_records, which reports each item\'s ' +
-        'state. Docs: https://pepita.dev/developers/#publish_content_record',
+        'Put one draft item on the live site, at once. ' +
+        'Docs: https://pepita.dev/developers/#publish_content_record',
       inputSchema: {
         slug: z.string(),
         name: z.string(),
@@ -208,9 +187,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Unpublish content item',
       description:
-        'Take one item off the live site, keeping it as a draft the owner can still see and edit. ' +
-        'Takes effect immediately. Nothing is deleted — delete_content_record is the one that ' +
-        'cannot be undone. Docs: https://pepita.dev/developers/#unpublish_content_record',
+        'Take one item off the live site, at once. It is kept as a draft. ' +
+        'Docs: https://pepita.dev/developers/#unpublish_content_record',
       inputSchema: {
         slug: z.string(),
         name: z.string(),
@@ -232,9 +210,8 @@ export function registerContentRecordTools(server: McpServer, client: PepitaApi)
     {
       title: 'Delete content item',
       description:
-        'Remove one item from a collection. It disappears from the site immediately and cannot ' +
-        'be recovered. Get the id from list_content_records, and ask the owner first unless they ' +
-        'asked for it in as many words. ' +
+        'Permanently delete one item. It leaves the site at once. Ask the owner first unless they ' +
+        'clearly asked for it. ' +
         'Docs: https://pepita.dev/developers/#delete_content_record',
       inputSchema: {
         slug: z.string(),

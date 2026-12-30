@@ -9,8 +9,9 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
     {
       title: 'Publish to live',
       description:
-        'Publish a pepita website — deploy / ship / put it live / go live — promoting the current ' +
-        'working copy to the public live URL. Docs: https://pepita.dev/developers/#publish_site',
+        'Publish a pepita site (deploy, ship, go live): make the current working copy the public live ' +
+        'site. ' +
+        'Docs: https://pepita.dev/developers/#publish_site',
       inputSchema: { slug: z.string() },
       annotations: { title: 'Publish to live', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
@@ -29,8 +30,8 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
     {
       title: 'Create preview link',
       description:
-        'Freeze the current pepita site as a NEW shareable preview / share link — a stable URL you can ' +
-        'send to anyone (for review/staging) and update or delete later. ' +
+        'Create a NEW preview / share link of the current pepita site: a stable URL to send to anyone. ' +
+        'The live site does not change. ' +
         'Docs: https://pepita.dev/developers/#create_preview',
       inputSchema: { slug: z.string() },
       annotations: { title: 'Create preview link', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
@@ -50,7 +51,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
     {
       title: 'List previews',
       description:
-        "List a pepita site's active preview / share links (name + URL). " +
+        "List a pepita site's preview / share links (name and URL). " +
         'Docs: https://pepita.dev/developers/#list_previews',
       inputSchema: { slug: z.string() },
       annotations: { title: 'List previews', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -71,8 +72,8 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
     {
       title: 'Update preview link',
       description:
-        'Push the current pepita site onto an EXISTING preview / share link — same URL, new content. ' +
-        'Use the preview name from list_previews. Docs: https://pepita.dev/developers/#update_preview',
+        'Put the current pepita site on an EXISTING preview link. The URL stays the same. ' +
+        'Docs: https://pepita.dev/developers/#update_preview',
       inputSchema: {
         slug: z.string(),
         name: z.string().describe('the preview name from list_previews')
@@ -100,7 +101,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
     {
       title: 'Delete preview link',
       description:
-        'Stop serving a pepita site preview / share link. The version stays restorable from History. ' +
+        'Stop serving a preview link. The version stays restorable from History. ' +
         'Docs: https://pepita.dev/developers/#delete_preview',
       inputSchema: { slug: z.string(), name: z.string() },
       annotations: { title: 'Delete preview link', readOnlyHint: false, destructiveHint: true, openWorldHint: true }

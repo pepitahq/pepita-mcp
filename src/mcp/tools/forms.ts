@@ -13,11 +13,9 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Count form submissions',
       description:
-        'Every form on a pepita site that has received a submission, with how many it holds. ' +
-        'Call this before list_form_records to see what exists and how big it is. Each count covers ' +
-        'every source combined — the published site, the editor preview and every preview link — ' +
-        "while list_form_records reads one source and defaults to the editor preview's test " +
-        'submissions, so a form can report a large count here and no records there. ' +
+        'List the forms that have submissions, with how many each holds. Counts cover every source ' +
+        'combined (live site, editor preview, preview links), while list_form_records reads one source, ' +
+        'so the numbers can differ. ' +
         'Docs: https://pepita.dev/developers/#get_form_records_count',
       inputSchema: { slug: z.string() },
       annotations: { title: 'Count form submissions', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -36,13 +34,10 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Read form submissions',
       description:
-        "Read what visitors submitted through one of a site's forms, newest first. " +
-        'Addressed by the form name (its _form value). By default this reads the submissions made from the ' +
-        "editor preview — the founder's own tests. Pass live for the real ones from the published site, or " +
-        'preview with a preview name for that link. ' +
-        `If more than ${FORM_RECORDS_PAGE} records match, this returns only the COUNT: ask the user whether ` +
-        'they want them all, then call again with confirm_large true. If they would rather have a file, use ' +
-        'get_form_export_url. A form holds at most 1000 entries in total. ' +
+        "Read a form's submissions, newest first. By default it reads test submissions from the editor " +
+        'preview: pass live for the real ones, or preview for one preview link. If more than ' +
+        `${FORM_RECORDS_PAGE} match, it returns only the COUNT: ask the user before calling again with ` +
+        'confirm_large. For a file, use get_form_export_url. ' +
         'Docs: https://pepita.dev/developers/#list_form_records',
       inputSchema: {
         slug: z.string(),
@@ -70,16 +65,10 @@ export function registerFormTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Download form submissions',
       description:
-        "A time-limited link to download one form's submissions as xlsx, csv or json. " +
-        'Returns a URL, not the file: the file is binary and would be unreadable here. ' +
-        'Give the user the link — it expires in 15 minutes. ' +
-        'By default this covers the submissions made from the editor preview — the ' +
-        "founder's own tests — same as list_form_records. Pass live for the real ones " +
-        'from the published site, or preview with a preview name for that link. ' +
-        'A very large collection may be capped, so the file can be partial. json is the ' +
-        'one format that always works, even for a collection list_form_records refuses ' +
-        'as too wide. Use list_form_records instead when you need to READ the ' +
-        'submissions rather than hand someone a file. ' +
+        "Get a link to download a form's submissions as xlsx, csv or json. Give the user the link; it " +
+        'expires in 15 minutes. By default it covers test submissions from the editor preview: pass ' +
+        'live for the real ones, or preview for one preview link. A very large form may be cut off. To ' +
+        'READ submissions yourself, use list_form_records. ' +
         'Docs: https://pepita.dev/developers/#get_form_export_url',
       inputSchema: {
         slug: z.string(),

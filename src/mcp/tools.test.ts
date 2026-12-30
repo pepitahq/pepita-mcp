@@ -171,6 +171,19 @@ describe('the seven renames', () => {
   });
 });
 
+/**
+ * Codex drops the tools that don't fit in 64,000 bytes, without an error, and that
+ * space is shared with its own tools. Say what a model gets wrong without being
+ * told; the rest belongs in get_building_guide.
+ */
+describe('the size of the tool list', () => {
+  it('stays small enough for a client that caps it', () => {
+    const descs = descriptions();
+    for (const [name, d] of descs) expect(d.length, name).toBeLessThanOrEqual(700);
+    expect([...descs.values()].reduce((n, d) => n + Buffer.byteLength(d), 0)).toBeLessThan(18_000);
+  });
+});
+
 describe('content tools', () => {
   const descs = descriptions();
   const configs = registeredConfigs();

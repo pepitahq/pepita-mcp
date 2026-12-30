@@ -108,11 +108,9 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
     {
       title: 'List Storage files',
       description:
-        "List the files in a pepita site's Storage: large public files (PDFs, zips, audio, big " +
-        `photos, up to ${MAX} each) that live at a permanent public address, NOT in the site files. ` +
-        'Each comes with its id, name, size, type and address, plus how much Storage is used. ' +
-        'Link a file from a page by its address, exactly as listed. Storage is not versioned: a ' +
-        'file is there from the moment its upload finishes, and publishing does not touch it. ' +
+        `List the files in a pepita site's Storage: large public files, up to ${MAX} each, at permanent ` +
+        'addresses, NOT site files. Returns id, name, size, type and address, and the space used. Link ' +
+        'a file by its address exactly as listed. ' +
         'Docs: https://pepita.dev/developers/#list_storage_files',
       inputSchema: { slug: z.string().describe('the site slug') },
       annotations: { title: 'List Storage files', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -131,13 +129,12 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
     {
       title: 'Create upload link',
       description:
-        'Make a link the person you are working with opens to upload files themselves, into the ' +
-        "site's Storage (the default) or its videos. Use it whenever they have a file you need: a " +
-        'price list PDF, a press kit, a podcast episode, a video. A file cannot travel through this ' +
-        `chat. Use Storage instead of site files for anything over ${formatBytes(WORKTREE_PER_FILE_BYTES)} (up to ${MAX} per file). ` +
-        '`ask` is one sentence shown on the page; `slots` names each file you need, optionally with ' +
-        'its accepted extensions. The link works for an hour and takes up to 10 files. For videos, ' +
-        'they are charged per minute from the workspace owner\'s balance: tell them before they upload. ' +
+        "Make a link where the person you work with uploads files into the site's Storage (the default) " +
+        'or its videos. Use it whenever they have a file you need: files cannot travel through this ' +
+        `chat. Storage takes files up to ${MAX}; site files stop at ` +
+        `${formatBytes(WORKTREE_PER_FILE_BYTES)}. The link works for an hour and takes up to 10 files. ` +
+        "Videos are charged per minute from the workspace owner's balance: tell them before they " +
+        'upload. ' +
         'Docs: https://pepita.dev/developers/#create_upload_link',
       inputSchema: {
         slug: z.string().describe('the site slug'),
@@ -187,9 +184,8 @@ export function registerStorageTools(server: McpServer, client: PepitaApi): void
     {
       title: 'Delete Storage file',
       description:
-        'Permanently delete a file from a pepita site\'s Storage, by the id from list_storage_files. ' +
-        'Storage is not versioned: restoring a site version will not bring it back, and every link ' +
-        'to its address breaks. A deleted file may still be served from cache for up to an hour. ' +
+        'Permanently delete a file from Storage. Restoring a site version will not bring it back, and ' +
+        'every link to it breaks. It may still be served from cache for up to an hour. ' +
         'Docs: https://pepita.dev/developers/#delete_storage_file',
       inputSchema: { slug: z.string(), id: z.string().describe('the file id from list_storage_files') },
       annotations: { title: 'Delete Storage file', readOnlyHint: false, destructiveHint: true, openWorldHint: true }

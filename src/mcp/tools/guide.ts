@@ -10,11 +10,9 @@ export function registerGuideTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'How to build on pepita',
       description:
-        'REQUIRED READING before writing forms, confirmation emails, video markup, repeating ' +
-        'content collections, _headers or _redirects on a pepita site: returns the exact platform contract ' +
-        "for the topic, so the site works with pepita's built-in form capture, emails, video " +
-        'streaming, content rendering, header handling and redirects instead of needing a backend. Call it ' +
-        'FIRST, then write the files it prescribes. ' +
+        'REQUIRED READING before writing forms, confirmation emails, video markup, content collections, ' +
+        '_headers or _redirects on a pepita site. Returns the exact rules for the topic. Call it FIRST: ' +
+        'a wrong guess usually fails silently. ' +
         'Docs: https://pepita.dev/developers/#get_building_guide',
       inputSchema: { topic: z.enum(GUIDE_TOPICS) },
       annotations: { title: 'How to build on pepita', readOnlyHint: true, destructiveHint: false, openWorldHint: false }

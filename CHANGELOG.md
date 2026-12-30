@@ -4,6 +4,10 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- Shorter tool descriptions, so clients that limit the size of the tool list can show every tool. What the tools do is unchanged.
+
 ## [0.32.3] - 2026-12-30
 
 ### Added

@@ -24,9 +24,8 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     .string()
     .optional()
     .describe(
-      'a layout name — a second shape for the same items (a card where the default is a full ' +
-        'article). Omit it for the default layout, which is the template itself. A page picks one ' +
-        'with variant="…" on the <pepita-content> tag.'
+      'a layout: another shape for the same items, such as a card. Omit it for the default one. ' +
+        'A page picks it with variant="…" on the <pepita-content> tag.'
     );
 
   /**
@@ -37,20 +36,16 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
    */
   const CONTENT_FILE_ARG = z
     .enum(['style.css', 'script.js'])
-    .describe(
-      "which of the collection's own two files — style.css is how it looks, script.js is how it " +
-        'behaves. One of each per collection, applying to every layout it has.'
-    );
+    .describe('style.css is the look, script.js the behaviour; both apply to every layout');
 
   server.registerTool(
     'list_content_templates',
     {
       title: 'List content collections',
       description:
-        "List a site's content collections. A collection is repeating structured content — blog " +
-        'posts, team members, products, testimonials — a TEMPLATE describing ONE item plus the ' +
-        'items filling it. The template name is how a page asks for the collection, so it is the ' +
-        "collection's name too. Docs: https://pepita.dev/developers/#list_content_templates",
+        "List a site's content collections (a blog, a menu, testimonials) and their layouts. A " +
+        'collection is one TEMPLATE plus the items that fill it. ' +
+        'Docs: https://pepita.dev/developers/#list_content_templates',
       inputSchema: { slug: z.string() },
       annotations: { title: 'List content collections', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -68,11 +63,9 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Read content template',
       description:
-        'Read one content template — the COMPLETE HTML document for a single item, with ' +
-        '{{placeholder}} fields. Read it BEFORE changing it or adding items, so you keep what ' +
-        'should not change and know which fields the template actually names. For the authoring ' +
-        'rules call get_building_guide with topic "dynamic-content". A collection can have several ' +
-        'LAYOUTS — pass one to read that shape instead of the default. ' +
+        "Read a collection's template: the HTML document for one item, with {{placeholder}} fields. " +
+        'Read it BEFORE changing it or adding items. For the rules, call get_building_guide with topic ' +
+        '"dynamic-content". ' +
         'Docs: https://pepita.dev/developers/#read_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
       annotations: { title: 'Read content template', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -91,18 +84,12 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Write content template',
       description:
-        "Create or replace a content collection's template — the HTML for ONE item, with " +
-        '{{field}} placeholders and data-each="group" repetition. The name is the collection\'s TAG, ' +
-        'what a page asks for. For a NEW collection, call create_collection first and pass the tag ' +
-        'it returns; never change an existing collection\'s tag (set_name renames it). A brand-new ' +
-        'template is saved as it is created; changing one that already exists writes the working copy only, until ' +
-        'save_content_template. Templates are UNVERSIONED — renaming or removing a field does not ' +
-        'migrate items already written, so read_content_template first and keep the field names it ' +
-        'uses. Placing the collection in a page is a SEPARATE step: write the ' +
-        '<pepita-content mode="list" name="…"> tag with write_site_file. Pass a LAYOUT to give the ' +
-        'same collection a second shape — a card for a list page where the default is a full ' +
-        'article — and a page picks it with variant="…". Call get_building_guide ' +
-        'with topic "dynamic-content" before your first template on a site. ' +
+        "Create or replace a collection's template: the HTML for ONE item, with {{field}} placeholders " +
+        'and data-each="group" repetition. Call get_building_guide with topic "dynamic-content" before ' +
+        'the first one. For a NEW collection, call create_collection first. A new template is saved at ' +
+        'once; changing an existing one waits for save_content_template. Keep its field names: renaming ' +
+        'a field does not migrate existing items. To show the collection, write the <pepita-content ' +
+        'mode="list" name="…"> tag into a page with write_site_file. ' +
         'Docs: https://pepita.dev/developers/#write_content_template',
       inputSchema: {
         slug: z.string(),
@@ -132,10 +119,8 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Read a collection file',
       description:
-        "A content collection's own style.css or script.js — one of each per collection, " +
-        'applying to every layout it has. Read before you write if you mean to keep what is ' +
-        'there: writing REPLACES the file outright. A collection that has no such file says so, ' +
-        'which is an ordinary answer and not an error. ' +
+        "Read a collection's style.css or script.js. Read before write_content_file, which REPLACES the " +
+        'file. ' +
         'Docs: https://pepita.dev/developers/#read_content_file',
       inputSchema: { slug: z.string(), name: z.string(), file: CONTENT_FILE_ARG },
       annotations: { title: 'Read a collection file', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -154,15 +139,10 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Write a collection file',
       description:
-        "Replace a content collection's style.css or script.js. This is where a collection's " +
-        'LOOK and BEHAVIOUR live — a <style> or <script> written inside a content template is ' +
-        'DROPPED silently, because a template is stamped once per item and would repeat the ' +
-        'rules and re-run the script for every one. There is one of each per collection, not per ' +
-        'layout. This changes the WORKING copy: call save_content_template with NO layout to ' +
-        'promote the whole collection at once. Write the script as if it runs ONCE for the whole ' +
-        'page — loop over the items, ' +
-        'and get per-item values from data attributes you put in the template. Empty text ' +
-        'removes the file. ' +
+        "Replace a collection's style.css or script.js. Its styles and scripts belong here: a <style> " +
+        'or <script> in a template is DROPPED silently. The script runs ONCE per page, so loop over the ' +
+        'items and read their values from data attributes. This changes the working copy, until ' +
+        'save_content_template with NO layout. Empty text removes the file. ' +
         'Docs: https://pepita.dev/developers/#write_content_file',
       inputSchema: {
         slug: z.string(),
@@ -186,14 +166,9 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Save content template',
       description:
-        "Make a content collection's current edits the version the site's pages render. " +
-        'WITHOUT a layout it promotes the WHOLE collection — every layout AND its style.css and ' +
-        'script.js — which is what a collection needs, because its parts are edited together and ' +
-        'promoting them one at a time leaves the live site rendering a layout against a ' +
-        'stylesheet that does not match it. WITH a layout it promotes just that one. Call it when ' +
-        'the user asks for the change to go live or take effect — the same turn as the edit is ' +
-        'fine if they asked for both. This does NOT put the site live. Nothing pending is ' +
-        'reported as a normal outcome, not a failure. ' +
+        "Make a collection's pending edits the version pages render. WITHOUT a layout it saves the " +
+        'WHOLE collection: every layout, style.css and script.js. Prefer that, since they are edited ' +
+        'together. This does NOT publish the site. ' +
         'Docs: https://pepita.dev/developers/#save_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
       annotations: { title: 'Save content template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
@@ -212,13 +187,9 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
     {
       title: 'Delete content template',
       description:
-        "Delete a content collection's TEMPLATE. The collection's items are KEPT — writing a " +
-        'template with the same name again brings them back — so this removes the SHAPE, not the ' +
-        'content. Every <pepita-content> tag naming it falls back to whatever static markup sits ' +
-        'inside the tag. With a LAYOUT it removes only that shape and leaves the collection, its ' +
-        'items and its other layouts alone; WITHOUT one it removes the template and every layout ' +
-        'with it, since the default layout IS the template. Ask the owner first unless they asked ' +
-        'for it in as many words. ' +
+        "Delete a collection's TEMPLATE and all its layouts. The items are KEPT, but pages stop showing " +
+        'them until a template with the same name is written. With a LAYOUT, only that layout is ' +
+        'deleted. Ask the owner first unless they clearly asked for it. ' +
         'Docs: https://pepita.dev/developers/#delete_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
       annotations: { title: 'Delete content template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }

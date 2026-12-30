@@ -47,11 +47,10 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
     {
       title: 'Create form',
       description:
-        'Start a NEW form on a pepita site: give it a name and get back its TAG, the value of the ' +
-        "form's hidden _form field. Call this before writing a new form's markup, and use the tag " +
-        'exactly as returned — never invent a _form value. Forms already on the site keep the ' +
-        '_form value they have: changing it starts a new, empty form, so to rename a form use ' +
-        'set_name. Call get_building_guide with topic "forms" for the markup. ' +
+        'Start a NEW form: give it a name and get its TAG, the value of the hidden _form field. Call it ' +
+        'before writing the markup and use the tag exactly. Never change an existing _form value: that ' +
+        'starts a new, empty form. To rename, use set_name. For the markup, call get_building_guide ' +
+        'with topic "forms". ' +
         'Docs: https://pepita.dev/developers/#create_form',
       inputSchema: { slug: z.string().describe('the site slug'), name: NAME_ARG },
       annotations: {
@@ -82,12 +81,10 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
     {
       title: 'Create collection',
       description:
-        'Start a NEW content collection on a pepita site (a blog, a menu, testimonials): give it a ' +
-        'name and get back its TAG. The tag is what a page writes in <pepita-content name="…">, the ' +
-        "URL folder of the collection's item pages, and the name to pass to " +
-        'write_content_template — call that next to give the collection its template. Collections ' +
-        'already on the site keep their tag: changing a name="…" value points the page at a new, ' +
-        'empty collection, so to rename one use set_name. ' +
+        'Start a NEW content collection (a blog, a menu, testimonials): give it a name and get its TAG, ' +
+        'used in <pepita-content name="…">, as the folder of its item pages, and in ' +
+        'write_content_template, which you call next. Never change an existing tag: the page would show ' +
+        'a new, empty collection. To rename, use set_name. ' +
         'Docs: https://pepita.dev/developers/#create_collection',
       inputSchema: { slug: z.string().describe('the site slug'), name: NAME_ARG },
       annotations: {
@@ -120,12 +117,10 @@ export function registerNamingTools(server: McpServer, client: PepitaApi): void 
     {
       title: 'Set name',
       description:
-        'Rename a pepita site, form or collection. Without a tag it renames the SITE; ' +
-        'with a tag it renames the form or collection that has it (the _form value or the ' +
-        '<pepita-content name> value). Only the NAME people read changes: the tag, the address, ' +
-        'the markup, the stored entries and items, and every URL stay exactly as they are, so a ' +
-        'rename never breaks the site. This is the way to rename — never edit an existing _form ' +
-        'or name="…" value. Docs: https://pepita.dev/developers/#set_name',
+        'Rename a pepita site, or with a tag, a form or collection. Only the name people read changes; ' +
+        'tags, addresses, entries and URLs stay. This is the way to rename: never edit an existing ' +
+        '_form or name="…" value. ' +
+        'Docs: https://pepita.dev/developers/#set_name',
       inputSchema: {
         slug: z.string().describe('the site slug'),
         tag: z

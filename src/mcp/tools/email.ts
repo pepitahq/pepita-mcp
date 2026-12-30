@@ -10,8 +10,9 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List email templates',
       description:
-        "List a pepita site's confirmation-email templates — one per form, matched by the form's " +
-        '_form name. Docs: https://pepita.dev/developers/#list_email_templates',
+        "List a pepita site's confirmation-email templates, one per form, by form name (its _form " +
+        'value). ' +
+        'Docs: https://pepita.dev/developers/#list_email_templates',
       inputSchema: { slug: z.string() },
       annotations: { title: 'List email templates', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -29,10 +30,9 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Read email template',
       description:
-        'Read one confirmation-email template (envelope + HTML body + the sha needed to update it), ' +
-        'addressed by its form name. {{field}} placeholders in the returned content fill from a ' +
-        'submission in BOTH the subject and the body — HTML-escaped in the body, as-is in the ' +
-        'plain-text subject. Docs: https://pepita.dev/developers/#read_email_template',
+        'Read one confirmation-email template: subject, sender, HTML body, and the sha to pass when ' +
+        'updating it. ' +
+        'Docs: https://pepita.dev/developers/#read_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
       annotations: { title: 'Read email template', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -50,21 +50,12 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Write email template',
       description:
-        'Create or update the confirmation email pepita sends when a form is submitted — UPSERT by ' +
-        "form name (the form's _form value). Creating: html optional (pepita seeds a starter), and a " +
-        'brand-new template is saved as it is created. UPDATING an existing template changes the ' +
-        'WORKING COPY only — it does not change the emails people receive until it is saved, either ' +
-        'with save_email_template or by the site owner in the editor (FORMS, the ' +
-        "Save button on that form's block). Envelope " +
-        'fields (subject, from, from_name, reply_to) are optional on both paths. reply_to is where a ' +
-        'REPLY goes and is the one envelope field you must never invent: only the owner knows which ' +
-        'of their mailboxes receives mail. Omit it to leave the current value untouched. The recipient is ALWAYS the ' +
-        'form field named "email" — the form must contain an input named email (see ' +
-        'get_building_guide topic "confirmation-emails"). {{field}} ' +
-        'placeholders work in BOTH the subject and the html body — not body-only. They fill from ' +
-        'the matching submission (HTML-escaped in the body; inserted as-is in the subject, which ' +
-        'is plain text), and EVERY placeholder must name a field the form actually submits — a ' +
-        'missing field aborts the send silently. ' +
+        'Create or update the confirmation email sent when a form is submitted, by form name (its _form ' +
+        'value). A NEW template is saved at once (html optional; a starter is used). UPDATING one ' +
+        "changes the working copy only, until save_email_template. It goes to the form's field named " +
+        '"email", which must exist. {{field}} works in the subject and the body, and must name a field ' +
+        'the form submits: a missing one silently stops the email. Omitted fields keep their value. ' +
+        'Call get_building_guide with topic "confirmation-emails" first. ' +
         'Docs: https://pepita.dev/developers/#write_email_template',
       inputSchema: {
         slug: z.string(),
@@ -77,7 +68,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
           .string()
           .optional()
           .describe(
-            'where a reply goes — ONE full address ("info@acme.com"), on any domain, needing no DNS setup. With none set a reply to the email is LOST: pepita sends from a subdomain, so the address a reply reaches is a mailbox nobody reads. Only ever a mailbox the owner named; omit to leave the current value alone, or pass "" to clear it'
+            'ONE full address that receives replies, on any domain. Without it, replies are LOST. Never invent it: use only a mailbox the owner named. Omit to keep the current value, "" to clear it'
           ),
         expected_sha: z.string().optional()
       },
@@ -97,10 +88,8 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Save email template',
       description:
-        "Promote a template's working copy to the version people receive. Editing a template — with " +
-        'write_email_template or in the editor — changes the working copy only; this ' +
-        'is what makes those edits the email a visitor actually gets. Safe to call when nothing is ' +
-        'pending: it reports that instead of failing. Docs: https://pepita.dev/developers/#save_email_template',
+        "Make a template's working copy the email people receive. Safe to call when nothing is pending. " +
+        'Docs: https://pepita.dev/developers/#save_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
       annotations: { title: 'Save email template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
     },
@@ -118,8 +107,8 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Delete email template',
       description:
-        "Delete a form's confirmation-email template — confirmation emails for that form STOP going " +
-        'out immediately. Docs: https://pepita.dev/developers/#delete_email_template',
+        "Delete a form's confirmation-email template. Its confirmation emails STOP at once. " +
+        'Docs: https://pepita.dev/developers/#delete_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
       annotations: { title: 'Delete email template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
@@ -137,14 +126,9 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List email template images',
       description:
-        "List the images stored beside one confirmation-email template's body. In the body you write " +
-        'with write_email_template, reference one by its BARE FILENAME — `<img src="hero.jpg">`, never ' +
-        'the URL below — because pepita rewrites that filename to an absolute URL at SEND time, picking ' +
-        "whichever site host matches the confirmation email's actual sending domain; a value that " +
-        'already carries a host is left untouched forever, which would pin the image to a host that may ' +
-        "not match where the email sends from. The URL below is only for confirming the image exists or " +
-        'handing it to the site owner. There is no upload tool here: the site owner adds images in the ' +
-        'editor, under Forms, since a model has no practical way to hand over image bytes. ' +
+        'List the images stored with one confirmation-email template. In the email body, use the BARE ' +
+        'FILENAME (`<img src="hero.jpg">`), never the URL listed here. Only the site owner can add ' +
+        'images, in the editor under Forms. ' +
         'Docs: https://pepita.dev/developers/#list_email_template_images',
       inputSchema: { slug: z.string(), form_name: z.string() },
       annotations: { title: 'List email template images', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -163,9 +147,9 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Delete email template image',
       description:
-        "Permanently delete one image beside a confirmation-email template's body, by its name from " +
-        'list_email_template_images. If the body still references it, that <img> breaks — check first ' +
-        'with read_email_template. Docs: https://pepita.dev/developers/#delete_email_template_image',
+        'Permanently delete one image from a confirmation-email template. Check with ' +
+        "read_email_template that the body doesn't use it. " +
+        'Docs: https://pepita.dev/developers/#delete_email_template_image',
       inputSchema: {
         slug: z.string(),
         form_name: z.string(),

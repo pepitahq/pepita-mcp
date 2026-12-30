@@ -74,12 +74,9 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List videos',
       description:
-        "List the videos uploaded to a pepita site (they live in pepita's video pipeline, NOT in the " +
-        'site files). Each ready asset carries the videoUrl (streaming) and thumbnailUrl (poster) you ' +
-        'reference in the markup, plus its duration, size and pixel dimensions once pepita has ' +
-        'measured them. To get a new video, call create_upload_link with to: "videos": the owner ' +
-        'drops it on that page (or in the editor\'s VIDEOS destination). Videos are charged per ' +
-        'minute from the workspace owner\'s balance, so tell them before they upload. ' +
+        "List a pepita site's videos (they are NOT site files): status, videoUrl and thumbnailUrl for " +
+        'the markup, duration, size and dimensions. For a new video, call create_upload_link with to: ' +
+        '"videos". ' +
         'Docs: https://pepita.dev/developers/#list_videos',
       inputSchema: { slug: z.string().describe('the site slug') },
       annotations: { title: 'List videos', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -103,9 +100,8 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Get video original URL',
       description:
-        'Get a time-limited download URL for the ORIGINAL uploaded file of a pepita video asset (the ' +
-        'source, not the streaming ladder). Use the id from list_videos. The link expires in an ' +
-        'hour and is a bearer secret — do not publish it in the site. ' +
+        'Get a download link for the ORIGINAL file of a video. It expires in an hour and works for ' +
+        'anyone who has it, so never put it on the site. ' +
         'Docs: https://pepita.dev/developers/#get_video_original_url',
       inputSchema: { slug: z.string(), id: z.string().describe('the asset id from list_videos') },
       annotations: { title: 'Get video original URL', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
@@ -133,10 +129,8 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Rename video',
       description:
-        "Rename an asset in a pepita site's asset library (currently the videos from " +
-        'list_videos — more asset kinds are coming). Changes the display name ONLY: the id and ' +
-        'every URL stay the same, so pages already referencing the asset keep working — a rename can ' +
-        'never break the site. Docs: https://pepita.dev/developers/#rename_video',
+        "Change a video's display name. Its id and URLs stay the same, so no page breaks. " +
+        'Docs: https://pepita.dev/developers/#rename_video',
       inputSchema: {
         slug: z.string(),
         id: z.string().describe('the asset id from list_videos'),
@@ -173,9 +167,9 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Delete video',
       description:
-        'Permanently delete a pepita video asset — the original, the streaming ladder and the poster. ' +
-        'Assets are NOT versioned: restoring an old site version will not bring it back, and any page ' +
-        'referencing it stops playing. Docs: https://pepita.dev/developers/#delete_video',
+        'Permanently delete a video. Restoring an old site version will not bring it back, and pages ' +
+        'that use it stop playing it. ' +
+        'Docs: https://pepita.dev/developers/#delete_video',
       inputSchema: { slug: z.string(), id: z.string().describe('the asset id from list_videos') },
       annotations: { title: 'Delete video', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },

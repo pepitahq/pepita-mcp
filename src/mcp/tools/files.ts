@@ -12,9 +12,8 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List files',
       description:
-        'List the file paths that make up a pepita website (in the cloud, NOT on the local disk). ' +
-        'Reads the working copy by default; state "live" lists the published site, or pass a ' +
-        '"preview" name (from list_previews) to list a specific preview link. ' +
+        "List a pepita site's file paths (in the cloud, NOT on the local disk). Reads the working copy " +
+        'by default; pass state "live" for the published site, or a preview name. ' +
         'Docs: https://pepita.dev/developers/#list_site_files',
       inputSchema: {
         slug: z.string(),
@@ -40,14 +39,12 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Read file',
       description:
-        'Read a text file from a pepita website (fetched from the cloud, NOT the local filesystem — ' +
-        'use this, not the Read tool, to see a pepita site\'s source). Reads the working copy by ' +
-        'default; state "live" reads the published file, or pass a "preview" name (from ' +
-        'list_previews) to read from a specific preview link. Returns the content sha so a later ' +
-        'write can detect conflicts. Docs: https://pepita.dev/developers/#read_site_file',
+        'Read a text file from a pepita site (in the cloud, NOT the local filesystem). Reads the ' +
+        'working copy by default; pass state "live" for the published file, or a preview name. ' +
+        'Docs: https://pepita.dev/developers/#read_site_file',
       inputSchema: {
         slug: z.string(),
-        path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". A leading slash makes it a URL rather than a file path, so nothing new is written that way — but a file already stored at such a path is still readable and deletable at exactly that path'),
+        path: z.string().describe('path from the site root, like "assets/style.css", with no leading slash. A file already stored with one is still readable and deletable at that exact path'),
         state: z.enum(['unsaved', 'live']).optional(),
         preview: z.string().optional().describe('a preview name from list_previews')
       },
@@ -72,13 +69,13 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Write file',
       description:
-        "Create or overwrite a TEXT file in a pepita website's cloud working copy — use this (NOT the " +
-        'local Write tool) to edit the user\'s site / landing-page copy. It becomes public when you ' +
-        '`publish_site` (→ live) or push it to a preview link (`create_preview` / `update_preview`). ' +
+        "Create or overwrite a whole TEXT file in a pepita site's working copy (in the cloud, NOT the " +
+        'local disk). To change part of a file, use edit_site_file. It goes public only with ' +
+        'publish_site or a preview link. ' +
         'Docs: https://pepita.dev/developers/#write_site_file',
       inputSchema: {
         slug: z.string(),
-        path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". Never a leading slash: that is a URL, not a file path. A write carrying one is turned down, and the reply names the corrected path'),
+        path: z.string().describe('path from the site root, like "assets/style.css". A path with a leading slash is turned down'),
         content: z.string()
       },
       annotations: { title: 'Write file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
@@ -128,15 +125,13 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Edit file',
       description:
-        'Change PART of a text file on a pepita website — replace one exact, unique snippet, ' +
-        'without resending the whole file. PREFER THIS over write_site_file when editing an ' +
-        'existing file, especially a large one: a full rewrite costs the entire file and can be ' +
-        'cut off mid-way. Call read_site_file first and copy `old_str` from it exactly — it must ' +
-        'match ONE place, so include whole surrounding lines if a short snippet would repeat. ' +
-        'An empty `new_str` deletes the snippet. Docs: https://pepita.dev/developers/#edit_site_file',
+        "Replace one exact, unique snippet in a pepita site's text file. PREFER THIS over " +
+        'write_site_file for an existing file. Call read_site_file first and copy `old_str` exactly; ' +
+        'include whole surrounding lines if it would match more than one place. ' +
+        'Docs: https://pepita.dev/developers/#edit_site_file',
       inputSchema: {
         slug: z.string(),
-        path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". Never a leading slash: that is a URL, not a file path. A write carrying one is turned down, and the reply names the corrected path'),
+        path: z.string().describe('path from the site root, like "assets/style.css". A path with a leading slash is turned down'),
         old_str: z
           .string()
           .describe('the exact text to replace, copied from read_site_file — must occur exactly once'),
@@ -202,20 +197,16 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Read a page as served',
       description:
-        'What a VISITOR gets for one address on the site — the response, not the file. Use it to ' +
-        'CHECK YOUR OWN WORK: read_site_file shows what you wrote, and for a pepita site the two ' +
-        'differ enormously — a <pepita-content> tag is one line in the file and every item in the ' +
-        'response, a {{placeholder}} is a name in one and a value in the other, and an item\'s own ' +
-        'address is in no file at all: it either serves a page or 404s, and only this says which. ' +
-        'Reads the UNPUBLISHED working copy by default, so it sees what you just changed. Pass ' +
-        'state "live" for the published site, or "preview:<name>" for a preview link. ' +
+        'What a VISITOR gets at one address: the response, not the file. Use it to CHECK YOUR OWN WORK, ' +
+        'since collections, {{placeholders}} and item pages exist only in the response. Reads the ' +
+        'UNPUBLISHED working copy by default. ' +
         'Docs: https://pepita.dev/developers/#read_served_page',
       inputSchema: {
         slug: z.string(),
         path: z
           .string()
           .describe(
-            'an address on the site, starting with / — e.g. /blog/my-post. This is a URL and NOT a file path: the file tools take `blog/my-post.html` with no leading slash'
+            'an address starting with /, like /blog/my-post; not a file path'
           ),
         state: z
           .string()
@@ -271,13 +262,10 @@ export function registerFileTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Delete a site file',
       description:
-        'Remove one file from a pepita website. The route, the client method and the editor have ' +
-        'always had this; the connector did not, so a file written by mistake — a typo in the ' +
-        'path — could only be overwritten, never removed, and stayed in the site forever. Deleting ' +
-        'is not publishing: the file leaves the working copy now and leaves the live site when the ' +
-        'site is next published. Ask the owner first unless they asked for it in as many words. ' +
+        "Delete one file from a pepita site's working copy. It leaves the live site at the next " +
+        'publish. Ask the owner first unless they clearly asked for it. ' +
         'Docs: https://pepita.dev/developers/#delete_site_file',
-      inputSchema: { slug: z.string(), path: z.string().describe('the file path, relative to the site root — "index.html", "assets/style.css". A leading slash makes it a URL rather than a file path, so nothing new is written that way — but a file already stored at such a path is still readable and deletable at exactly that path') },
+      inputSchema: { slug: z.string(), path: z.string().describe('path from the site root, like "assets/style.css", with no leading slash. A file already stored with one is still readable and deletable at that exact path') },
       annotations: { title: 'Delete a site file', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async ({ slug, path }) => {

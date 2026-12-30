@@ -31,9 +31,9 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'List sites',
       description:
-        "List the user's pepita websites with their names, live URLs and the workspace each is in. " +
-        'The entry point — call this first to get the slug the other tools need (the slug is the ' +
-        "site's tag and never changes; the name in quotes is what the owner calls it). Docs: https://pepita.dev/developers/#list_sites",
+        "List the user's pepita websites: name, slug, live URL and workspace. Call this first; the " +
+        'other tools need the slug, which never changes. ' +
+        'Docs: https://pepita.dev/developers/#list_sites',
       inputSchema: {},
       annotations: { title: 'List sites', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
@@ -64,38 +64,29 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Create site',
       description:
-        "Create a NEW pepita website in pepita's cloud. It goes live immediately at its " +
-        'pepita.page URL with starter content; use write_site_file to shape it, then publish_site — ' +
-        'or create_preview for a shareable draft. The name is kept exactly as typed, in any ' +
-        'language or script, and can be changed later with set_name. The slug — the address — is ' +
-        'derived from it ONCE (plus a short random suffix) and never changes. Embedding by other sites starts DENIED and AI-crawler visibility starts ' +
-        'ON unless the flags say otherwise (both changeable later in Settings → Advanced). ' +
-        'Every website belongs to a workspace: without `workspace` it goes into the only one the ' +
-        'owner can create in, or the one they own when they own exactly one (an account can own ' +
-        'several); if that is ambiguous the call fails naming the workspaces — ask the owner which, ' +
-        'then call again with `workspace`. ' +
-        'Websites themselves cost nothing, but an account may have only so many (3 to start, more as ' +
-        'it buys what it uses); at that number the call fails with a message saying how the owner can ' +
-        'have more, in Settings → Billing in the browser — pass it on in plain words, do not retry, ' +
-        'and never name a price. ' +
+        'Create a NEW pepita website. It is live at once at its pepita.page address with starter ' +
+        'content. The slug (the address) is made from the name once and never changes; set_name changes ' +
+        'the name later. Without `workspace`, the site goes into the only one it can; if that is ' +
+        'ambiguous the call fails naming them, so ask the owner which. Websites themselves cost ' +
+        'nothing, but an account may have only so many. At the limit the call fails with a message ' +
+        'about Settings → Billing: pass it on in plain words, do not retry, and never name a price. ' +
         'Docs: https://pepita.dev/developers/#create_site',
       inputSchema: {
         name: z
           .string()
           .describe(
-            'the site name, kept as typed (any script). The address is made once from its Latin ' +
-              'letters and digits plus a short random suffix; a name with none gets a generic ' +
-              'site-xxxx address. If the owner wants a readable address for such a name, create ' +
-              'the site with a Latin transliteration, then set_name to the name as they write it.'
+            'the site name, kept as typed, in any script. The address uses its Latin letters and digits; ' +
+              'a name with none gets a generic one. For a readable address, create it with a Latin ' +
+              'transliteration, then set_name.'
           ),
         allow_embedding: z
           .boolean()
           .optional()
-          .describe('let other websites iframe-embed this site (default false — embedding denied)'),
+          .describe('let other websites embed this site (default false)'),
         block_ai_crawlers: z
           .boolean()
           .optional()
-          .describe('ask AI crawlers to stay away via robots.txt (default false — AI can see the site)'),
+          .describe('ask AI crawlers to stay away (default false)'),
         workspace: z
           .string()
           .optional()
@@ -136,11 +127,10 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
     {
       title: 'Get site status',
       description:
-        'What a pepita site IS: how much of it there is, what platform features it already uses, ' +
-        'and what is pending. Counts and names — the file list is list_site_files, the items are ' +
-        'list_content_records. CALL IT FIRST when you start on a site: a collection, a form or an ' +
-        'email template you did not ask about is one you will treat as absent, and this is one ' +
-        'cheap call rather than five. Docs: https://pepita.dev/developers/#get_site_status',
+        'What a pepita site has and what is pending: counts and names of its files, collections, forms, ' +
+        "email templates and previews. CALL IT FIRST when you start on a site, so you don't treat an " +
+        'existing form or collection as absent. ' +
+        'Docs: https://pepita.dev/developers/#get_site_status',
       inputSchema: { slug: z.string().describe('the site slug') },
       annotations: { title: 'Get site status', readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
