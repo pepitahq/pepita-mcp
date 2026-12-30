@@ -7,3 +7,4 @@ export * from './api/types';
 export * from './api/storage';
 export * from './api/client';
 export * from './api/onboarding';
+export * from './api/anonymous';

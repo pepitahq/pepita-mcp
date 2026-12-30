@@ -40,6 +40,8 @@ import { registerContentRecordTools } from './tools/content/records.js';
 import { registerFormTools } from './tools/forms.js';
 import { registerNamingTools } from './tools/naming.js';
 import { registerUndoTools } from './tools/undo.js';
+import { registerClaimTools } from './tools/claim.js';
+import { withAccess, type AnonymousCaller } from './anonymous.js';
 
 export { formatVideoAsset } from './tools/videos.js';
 export type { ToolResult } from './tools/result.js';
@@ -100,10 +102,25 @@ export const SERVER_INSTRUCTIONS =
   'https://app.pepita.dev/sites/<slug>/editor?page=/the/address opens their site on that page. ' +
   'Typical flow: create_site (brand-new site) or list_sites (get the slug) → list_site_files / ' +
   'read_site_file → write_site_file → then publish_site (make it live) or create_preview / ' +
-  'update_preview (a stable, shareable link).';
+  'update_preview (a stable, shareable link). ' +
+  // Sites built before sign-in (mcp/anonymous.ts). The rest of the rules ride
+  // in create_site's own answer, so they cost nothing until it is called.
+  'Someone not signed in can still have ONE site built: create_site works without an account and ' +
+  'answers with a site_key and a claim link. Pass the key as site_key on every call about that ' +
+  'site and never write it out; give the claim link in every reply about it. Publishing needs ' +
+  'them to sign in and claim it (claim_site).';
+
+/**
+ * Every tool, each declaring who can call it (mcp/anonymous.ts). With `anonymous`,
+ * the caller has no account: the tools that work before sign-in run for the
+ * site whose key they are given, and the rest ask for sign-in.
+ */
+export function registerTools(server: McpServer, client: PepitaApi, anonymous?: AnonymousCaller): void {
+  registerAll(withAccess(server, registerAll, anonymous), client);
+}
 
 /** The call order is the order clients list the tools in, so keep it stable. */
-export function registerTools(server: McpServer, client: PepitaApi): void {
+function registerAll(server: McpServer, client: PepitaApi): void {
   registerSiteTools(server, client);
   registerFileTools(server, client);
   registerPublishingTools(server, client);
@@ -117,4 +134,5 @@ export function registerTools(server: McpServer, client: PepitaApi): void {
   // Last, so the order clients already list stays as it was.
   registerNamingTools(server, client);
   registerUndoTools(server, client);
+  registerClaimTools(server, client);
 }

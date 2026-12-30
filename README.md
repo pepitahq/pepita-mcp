@@ -67,6 +67,7 @@ Tools marked *read-only* change nothing. Tools marked *destructive* overwrite or
 |---|---|---|
 | `list_sites` | List sites | read-only |
 | `create_site` | Create site | |
+| `claim_site` | Claim site | |
 | `get_site_status` | Get site status | read-only |
 | `list_site_files` | List files | read-only |
 | `read_site_file` | Read file | read-only |
@@ -124,6 +125,12 @@ The server also offers one [MCP Apps](https://modelcontextprotocol.io/docs/exten
 
 The full tool reference, with examples, is at [pepita.dev/developers](https://pepita.dev/developers/).
 
+### Before signing in
+
+While it's switched on, someone without a pepita account can have one site built. `create_site` answers with a `site_key` that holds the site, and a claim link. The model passes the key on every call about the site, and every answer ends with the claim link and the day the site is deleted. Until it's claimed, the site is a temporary draft: it isn't on its pepita.page address, its preview link carries a bar saying so, its forms take no submissions, and it's deleted after seven days.
+
+The tools marked `noauth` in their `securitySchemes` work this way. Every other tool asks for sign-in. Once signed in, the person opens the claim link or the model calls `claim_site`, and the site moves into their account with its history.
+
 ## Troubleshooting
 
 | What you see | What to do |
@@ -157,12 +164,13 @@ MCP client ──OAuth 2.1──▶ mcp.pepita.dev ──service binding──�
 
 - **`src/index.ts`**: the worker entry. [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider) is the OAuth authorization and resource server: discovery, client registration, tokens, PKCE and revocation.
 - **`src/worker/auth-handler.ts`**: sign-in and consent. pepita's session lives on `app.pepita.dev`, so `/authorize` hands the person to the app, which signs them in and shows the consent page. The app then returns a one-time code, which `/callback` exchanges server-to-server for a pepita token. Before the hand-off the worker signs the client's registered name and redirect URI together with the OAuth `state` (`src/platform/consent.ts`). Because of that, the consent page names a client by where its token goes, not by a name anyone could register.
+- **`src/worker/front-door.ts`**: which handler a request goes to. While `ANONYMOUS_SITES` is `"on"`, a request to `/mcp` with no `Authorization` header goes to the anonymous handler, for a site built before sign-in. Everything else, a wrong token included, goes to the OAuth provider.
 - **`src/worker/stateless-mcp.ts`**: the `/mcp` endpoint. It's stateless: every request carries its grant, so no session is kept and a deploy reaches every client on its next request.
 - **`src/mcp/`**: the tools (`tools/`), the server instructions (`tools.ts`) and the upload UI (`apps/`).
 - **`src/api/`**: the HTTP client for pepita's API, which every tool goes through.
 - **`src/platform/`**: the few rules the tools state up front (name rule, size limits, `_redirects` parsing). pepita's server enforces its own copy and is authoritative.
 
-The building guide's text is served by pepita (`GET /api/mcp/guide/:topic`), where it shares its contracts with pepita's in-editor AI.
+The building guide's text is served by pepita (`GET /api/v1/mcp/guide/:topic`), where it shares its contracts with pepita's in-editor AI.
 
 ## Development
 

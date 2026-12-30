@@ -70,6 +70,7 @@ export function registerSiteTools(server: McpServer, client: PepitaApi): void {
         'ambiguous the call fails naming them, so ask the owner which. Websites themselves cost ' +
         'nothing, but an account may have only so many. At the limit the call fails with a message ' +
         'about Settings → Billing: pass it on in plain words, do not retry, and never name a price. ' +
+        'Before sign-in it makes one temporary draft, not live: pass on what its answer says. ' +
         'Docs: https://pepita.dev/developers/#create_site',
       inputSchema: {
         name: z

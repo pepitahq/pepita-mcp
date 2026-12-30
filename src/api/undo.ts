@@ -14,7 +14,7 @@ export function undoHistoryApi(
 ): UndoHistoryApi {
   return {
     async undoHistory(slug, op, args) {
-      const res = await raw(`/api/sites/${encodeURIComponent(slug)}/history/${op}`, {
+      const res = await raw(`/api/v1/sites/${encodeURIComponent(slug)}/history/${op}`, {
         method: 'POST',
         body: JSON.stringify(args)
       });

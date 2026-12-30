@@ -5,6 +5,7 @@ import type { FormRecordWire } from '../platform/forms';
 import type { StorageListing, UploadRequestBody, UploadRequestTicket } from './storage';
 import type { UndoHistoryApi } from './undo';
 import type { OnboardingApi } from './onboarding';
+import type { AnonymousApi, AnonymousAuth } from './anonymous';
 export { undoHistoryApi } from './undo';
 
 /** The pepita API client: shapes it sends and receives. */
@@ -44,7 +45,7 @@ export interface SiteRef {
   workspace?: { id: string; name: string } | null;
 }
 
-/** One workspace the account belongs to, as `GET /api/workspaces` lists it. */
+/** One workspace the account belongs to, as `GET /api/v1/workspaces` lists it. */
 export interface WorkspaceRef {
   id: string;
   name: string;
@@ -53,7 +54,7 @@ export interface WorkspaceRef {
   can: { createSite: boolean };
 }
 
-/** The wire shape of one asset row as `GET/POST /api/sites/[slug]/assets`
+/** The wire shape of one asset row as `GET/POST /api/v1/sites/[slug]/assets`
  *  returns it (the route's `publicAssetColumns`). `originalKey` is deliberately
  *  absent — it points into the private bucket and is never handed to a client. */
 export interface VideoAsset {
@@ -114,12 +115,15 @@ export interface SiteOverviewWire {
 
 export interface PepitaApiOptions {
   apiBase: string;
-  token: string;
+  /** The signed-in caller's token. Ignored when `anonymous` is set. */
+  token?: string;
+  /** A caller with no account, for a site built before sign-in (api/anonymous.ts). */
+  anonymous?: AnonymousAuth;
   /** Injectable for tests; defaults to global fetch. */
   fetchImpl?: typeof fetch;
 }
 
-export interface PepitaApi extends UndoHistoryApi, OnboardingApi {
+export interface PepitaApi extends UndoHistoryApi, OnboardingApi, AnonymousApi {
   /** One topic of the building guide, as plain text. */
   buildingGuide(topic: string): Promise<string>;
   /** Low-level authed fetch (used e.g. for the zip download stream). */
@@ -451,7 +455,7 @@ export interface TemplateWriteConflict {
   currentReplyTo: string;
 }
 
-/** One row of `GET /api/sites/[slug]/data/form`'s collection list — count is summed
+/** One row of `GET /api/v1/sites/[slug]/data/form`'s collection list — count is summed
  *  across every source (editor/live/preview), so it answers "how many total",
  *  never "how many from this source". A per-source count now comes from
  *  reading `getFormRecords` for that source and counting what filters in
@@ -460,7 +464,7 @@ export interface TemplateWriteConflict {
  *
  *  `lastAt`/`firstAt` are epoch SECONDS, like `FormRecord.createdAt` — render
  *  them with `submittedAtIso`, never by handing the number to `new Date`. */
-/** One row of `GET /api/sites/[slug]/data/content`'s collection list. It is a
+/** One row of `GET /api/v1/sites/[slug]/data/content`'s collection list. It is a
  *  UNION — a collection with a template and no records is in it, `count: 0` —
  *  deliberately unlike the forms twin, which is records-only. */
 export interface ContentCollection {

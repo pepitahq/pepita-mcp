@@ -39,6 +39,11 @@ id = "66d4423195154f488dc780db5b3f69ed"
 
 [vars]
 APP_API_BASE = "https://app.pepita.dev"
+# Sites built before sign-in (src/worker/front-door.ts). "off": a request with no
+# token gets the OAuth provider's 401, as it always has. "on": it reaches the
+# tools that work without an account. The app has a switch of the same name, and
+# both must be on for it to work.
+ANONYMOUS_SITES = "off"
 
 # Direct worker-to-worker dispatch to pepita-app: the OAuth code exchange AND
 # every tool call. Required because this worker runs on mcp.pepita.dev: a
@@ -69,7 +74,7 @@ enabled = true
 # Secrets (wrangler secret put ...):
 #   INTERNAL_API_SECRET     — same value as pepita-app. Server-to-server token mint/exchange,
 #                             and the fire-and-forget upstream-failure report to
-#                             /api/internal/log-error (src/worker/upstream-watch.ts).
+#                             /api/v1/internal/log-error (src/worker/upstream-watch.ts).
 #   STATUS_PROBE_SECRET     — same value as pepita-app and the status page. Gates GET /__probe,
 #                             which asks the app for health over the APP binding so the status
 #                             page can see a dead binding (src/worker/probe.ts). Unset ⇒

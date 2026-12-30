@@ -22,7 +22,7 @@ describe('PepitaApi.getTree branch', () => {
     const { get, fetchImpl } = captureUrl();
     const api = makePepitaApi({ apiBase: 'https://app.example', token: 't', fetchImpl });
     await api.getTree('my-site');
-    expect(get()).toBe('https://app.example/api/sites/my-site/tree');
+    expect(get()).toBe('https://app.example/api/v1/sites/my-site/tree');
     expect(get()).not.toContain('branch');
   });
 
@@ -30,14 +30,14 @@ describe('PepitaApi.getTree branch', () => {
     const { get, fetchImpl } = captureUrl();
     const api = makePepitaApi({ apiBase: 'https://app.example', token: 't', fetchImpl });
     await api.getTree('my-site', 'main');
-    expect(get()).toBe('https://app.example/api/sites/my-site/tree?branch=main');
+    expect(get()).toBe('https://app.example/api/v1/sites/my-site/tree?branch=main');
   });
 
   it('a preview name → that preview', async () => {
     const { get, fetchImpl } = captureUrl();
     const api = makePepitaApi({ apiBase: 'https://app.example', token: 't', fetchImpl });
     await api.getTree('my-site', 'a3k9');
-    expect(get()).toBe('https://app.example/api/sites/my-site/tree?branch=a3k9');
+    expect(get()).toBe('https://app.example/api/v1/sites/my-site/tree?branch=a3k9');
   });
 });
 
@@ -80,13 +80,13 @@ describe('createSite request body', () => {
 });
 
 describe('PepitaApi.updatePreview', () => {
-  it('POSTs to /api/sites/<slug>/previews/<name> and returns the new head', async () => {
+  it('POSTs to /api/v1/sites/<slug>/previews/<name> and returns the new head', async () => {
     let captured: { url: string; init: RequestInit } | null = null;
     const api = makePepitaApi({ apiBase: 'https://app.example', token: 'tok',
       fetchImpl: (async (url: string, init: RequestInit) => { captured = { url, init }; return new Response(JSON.stringify({ name: 'k3v7', url: 'https://s--k3v7.pepita.page', sha: 'newsha' }), { status: 200, headers: { 'content-type': 'application/json' } }); }) as typeof fetch });
     const r = await api.updatePreview('my-site', 'k3v7');
     expect(r.sha).toBe('newsha');
-    expect(captured!.url).toBe('https://app.example/api/sites/my-site/previews/k3v7');
+    expect(captured!.url).toBe('https://app.example/api/v1/sites/my-site/previews/k3v7');
     expect(captured!.init.method).toBe('POST');
     expect(new Headers(captured!.init.headers).get('authorization')).toBe('Bearer tok');
   });
@@ -105,7 +105,7 @@ describe('buildingGuide', () => {
       }) as typeof fetch
     });
     expect(await api.buildingGuide('forms')).toBe('# Forms');
-    expect(calls).toEqual(['https://app.example/api/mcp/guide/forms']);
+    expect(calls).toEqual(['https://app.example/api/v1/mcp/guide/forms']);
   });
 
   it('throws the server message on a refusal', async () => {
@@ -119,7 +119,7 @@ describe('buildingGuide', () => {
 });
 
 describe('paths the client refuses to send', () => {
-  it.each(['/api/sites/s/previews/..', '/api/sites/../previews', '/api/sites/s/previews/.', '/api/sites//files', '/api/sites/%2e%2e/x', '/api/sites/s/previews/%2E'])(
+  it.each(['/api/v1/sites/s/previews/..', '/api/v1/sites/../previews', '/api/v1/sites/s/previews/.', '/api/v1/sites//files', '/api/v1/sites/%2e%2e/x', '/api/v1/sites/s/previews/%2E'])(
     '%s',
     (path) => {
       expect(() => refuseDotSegments(path)).toThrow(/not a valid name or id/);
@@ -127,9 +127,9 @@ describe('paths the client refuses to send', () => {
   );
 
   it('lets ordinary names, dotted names and queries through', () => {
-    expect(() => refuseDotSegments('/api/sites/s/previews/v1.2')).not.toThrow();
-    expect(() => refuseDotSegments('/api/sites/s/served?path=../x')).not.toThrow();
-    expect(() => refuseDotSegments('/api/sites/s/files/a%2F..%2Fb')).not.toThrow();
+    expect(() => refuseDotSegments('/api/v1/sites/s/previews/v1.2')).not.toThrow();
+    expect(() => refuseDotSegments('/api/v1/sites/s/served?path=../x')).not.toThrow();
+    expect(() => refuseDotSegments('/api/v1/sites/s/files/a%2F..%2Fb')).not.toThrow();
   });
 
   it('sends nothing for a `..` name, and never follows a redirect', async () => {
@@ -139,9 +139,9 @@ describe('paths the client refuses to send', () => {
       return new Response(null, { status: 204 });
     }) as typeof fetch;
     const api = makePepitaApi({ apiBase: 'https://app.example', token: 't', fetchImpl });
-    await expect(api.raw('/api/sites/s/previews/..', { method: 'DELETE' })).rejects.toThrow();
+    await expect(api.raw('/api/v1/sites/s/previews/..', { method: 'DELETE' })).rejects.toThrow();
     expect(inits).toEqual([]);
-    await api.raw('/api/sites/s/previews/p', { method: 'DELETE' });
+    await api.raw('/api/v1/sites/s/previews/p', { method: 'DELETE' });
     expect(inits[0].redirect).toBe('manual');
   });
 });

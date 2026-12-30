@@ -127,7 +127,7 @@ describe('the POST pump', () => {
     // silently stopped registering, and this is the only place the WORKER's own
     // view of the surface is checked — a count taken from the registrar directly
     // never travels the worker's wire. Update it when a tool is added or removed.
-    expect(names.length).toBe(53);
+    expect(names.length).toBe(54);
   });
 
   // The MCP Apps embed travels the worker's wire too: the tool names the
@@ -304,7 +304,7 @@ describe('the APP service binding carries the tool calls', () => {
     const out = (await res.json()) as { result: { content: { text: string }[] } };
     expect(out.result.content[0].text).toContain('bound-acme');
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toContain('https://app.test/api/sites');
+    expect(seen[0]).toContain('https://app.test/api/v1/sites');
   });
 });
 
@@ -393,7 +393,7 @@ describe('a dead upstream is not invisible', () => {
   it('a tool whose upstream 522s still answers isError 200 — AND reports it', async () => {
     const pending: Promise<unknown>[] = [];
     const { calls, env } = bindingEnv((url) =>
-      url.includes('/api/internal/log-error')
+      url.includes('/api/v1/internal/log-error')
         ? new Response('{"ok":true}', { status: 200 })
         : new Response('error code: 522', { status: 522 })
     );
@@ -425,7 +425,7 @@ describe('a dead upstream is not invisible', () => {
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('status 522'));
     // Layer 2: the app records the failure. Without the upstream watch this
     // fails — which is the entire point of this test.
-    const report = calls.find((c) => c.url.includes('/api/internal/log-error'));
+    const report = calls.find((c) => c.url.includes('/api/v1/internal/log-error'));
     expect(report, 'no upstream report was sent').toBeDefined();
     expect(new Headers(report!.init?.headers).get('x-internal-secret')).toBe('internal-1');
     const body = JSON.parse(String(report!.init?.body)) as { kind: string; detail: string };
@@ -434,13 +434,13 @@ describe('a dead upstream is not invisible', () => {
     // this failure, so method, path and status are all pinned. (Do not add a
     // `not.toContain('?')` here: list_sites has no query string, so it would
     // assert nothing. Query-stripping is proven by pathOf's own tests.)
-    expect(body.detail).toBe('[mcp-upstream] GET /api/sites -> status 522');
+    expect(body.detail).toBe('[mcp-upstream] GET /api/v1/sites -> status 522');
   });
 
   it('a 404 from the app is NOT reported — a mistyped slug is not an outage', async () => {
     const pending: Promise<unknown>[] = [];
     const { calls, env } = bindingEnv((url) =>
-      url.includes('/api/internal/log-error')
+      url.includes('/api/v1/internal/log-error')
         ? new Response('{"ok":true}', { status: 200 })
         : new Response('not found', { status: 404 })
     );
@@ -461,7 +461,7 @@ describe('a dead upstream is not invisible', () => {
     );
     await Promise.all(pending);
 
-    expect(calls.some((c) => c.url.includes('/api/internal/log-error'))).toBe(false);
+    expect(calls.some((c) => c.url.includes('/api/v1/internal/log-error'))).toBe(false);
   });
 
   it('a MISSING APP binding still watches — the tail speaks even though layer 2 cannot report', async () => {
@@ -577,5 +577,88 @@ describe('the tail line', () => {
     await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     log.mockRestore();
     expect(lines.find((l) => l.startsWith('mcp '))).toContain('tools/list');
+  });
+});
+
+describe('a caller with no account', () => {
+  const KEY = 'k'.repeat(43);
+  const options: unknown[] = [];
+  const anonymous: StatelessMcpOptions = {
+    anonymous: true,
+    clientFactory: (o) => {
+      options.push(o);
+      return fakeClient({
+        createPreview: (async () => ({ name: 'draft', url: 'https://acme-1234--draft.pepita.page', sha: 'a' })) as PepitaApi['createPreview']
+      });
+    }
+  };
+  const send = (body: unknown, headers: Record<string, string> = {}) =>
+    statelessMcp(anonymous).fetch(
+      new Request('https://mcp.pepita.dev/mcp', {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '203.0.113.9', ...headers }
+      }),
+      { ...ENV, INTERNAL_API_SECRET: 'S' },
+      {}
+    );
+  const call = (name: string, args: Record<string, unknown>) => ({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name, arguments: args } });
+
+  it('lists the same tools, each with its security schemes at the top level', async () => {
+    const out = (await (await send({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).json()) as {
+      result: { tools: { name: string; securitySchemes?: { type: string }[] }[] };
+    };
+    expect(out.result.tools).toHaveLength(54);
+    for (const t of out.result.tools) expect(t.securitySchemes, t.name).toBeDefined();
+    expect(out.result.tools.find((t) => t.name === 'create_preview')!.securitySchemes!.map((s) => s.type)).toEqual(['noauth', 'oauth2']);
+  });
+
+  it('runs an anonymous tool with the key and the caller’s IP, and never a token', async () => {
+    options.length = 0;
+    const res = await send(call('create_preview', { slug: 'acme-1234', site_key: KEY }));
+    expect(res.status).toBe(200);
+    const out = (await res.json()) as { result: { content: { text: string }[] } };
+    expect(out.result.content[0].text).toContain('https://app.test/claim/' + KEY);
+    expect(options).toContainEqual({ apiBase: 'https://app.test', anonymous: { secret: 'S', ip: '203.0.113.9', key: KEY, seen: {} } });
+    for (const o of options) expect(o).not.toHaveProperty('token');
+  });
+
+  it('answers a tool that needs an account with a 401 challenge', async () => {
+    const res = await send(call('publish_site', { slug: 'acme-1234' }), { 'User-Agent': 'claude-code/2.1.0' });
+    expect(res.status).toBe(401);
+    expect(res.headers.get('WWW-Authenticate')).toContain('resource_metadata="https://mcp.pepita.dev/.well-known/oauth-protected-resource/mcp"');
+    const out = (await res.json()) as { id: number; error: { message: string } };
+    expect(out.id).toBe(7);
+    expect(out.error.message).toMatch(/run \/mcp/);
+  });
+
+  it('answers ChatGPT with a result it can sign in from', async () => {
+    const res = await send(call('publish_site', { slug: 'acme-1234' }), { 'User-Agent': 'openai-mcp/1.0.0' });
+    expect(res.status).toBe(200);
+    const out = (await res.json()) as { result: { isError: boolean; _meta: Record<string, string[]> } };
+    expect(out.result.isError).toBe(true);
+    expect(out.result._meta['mcp/www_authenticate'][0]).toContain('resource_metadata=');
+  });
+
+  it('never logs the site key', async () => {
+    const lines: string[] = [];
+    const log = console.log;
+    console.log = (l: string) => lines.push(l);
+    try {
+      await send(call('create_preview', { slug: 'acme-1234', site_key: KEY }));
+    } finally {
+      console.log = log;
+    }
+    expect(lines).toContain('mcp tools/call create_preview site=acme-1234 anonymous');
+    for (const l of lines) expect(l).not.toContain(KEY);
+  });
+
+  it('fails closed without the service binding or the secret', async () => {
+    const res = await statelessMcp({ anonymous: true }).fetch(
+      new Request('https://mcp.pepita.dev/mcp', { method: 'POST', body: JSON.stringify(call('create_site', { name: 'x' })) }),
+      ENV,
+      {}
+    );
+    expect(res.status).toBe(503);
   });
 });

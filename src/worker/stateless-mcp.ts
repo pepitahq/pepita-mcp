@@ -15,9 +15,12 @@ import {
   registerTools
 } from '../mcp/index.js';
 // The tool core re-exports the API client type as PepitaClient; aliased back.
-import type { PepitaClient as PepitaApi } from '../mcp/index.js';
+import type { ClientOptions, PepitaClient as PepitaApi } from '../mcp/index.js';
+import type { AnonymousCaller } from '../mcp/anonymous.js';
+import type { AnonymousSeen } from '../platform';
 import { makeUpstreamReporter, watchUpstream } from './upstream-watch.js';
 import { field } from './unauthenticated.js';
+import { resourceMetadataUrl, signInAnswer, withTopLevelSchemes } from './auth-required.js';
 
 /**
  * The stateless /mcp handler.
@@ -36,7 +39,13 @@ export interface StatelessMcpOptions {
    *  publish legitimately takes several seconds. */
   timeoutMs?: number;
   /** Test seam for the pepita API client. Production never passes it. */
-  clientFactory?: (o: { apiBase: string; token: string }) => PepitaApi;
+  clientFactory?: (o: ClientOptions) => PepitaApi;
+  /**
+   * For a request with no token: the caller has no account. The tools that
+   * work before sign-in run for the site whose key they are given, and the
+   * rest ask for sign-in (mcp/anonymous.ts, worker/auth-required.ts).
+   */
+  anonymous?: boolean;
 }
 
 /** The `agents` package's serve() defaults, so clients get the CORS surface they
@@ -46,7 +55,7 @@ const CORS: Record<string, string> = {
   'Access-Control-Allow-Headers':
     'Content-Type, Accept, Authorization, mcp-session-id, mcp-protocol-version',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Expose-Headers': 'mcp-session-id',
+  'Access-Control-Expose-Headers': 'mcp-session-id, WWW-Authenticate',
   'Access-Control-Max-Age': '86400'
 };
 
@@ -68,7 +77,7 @@ export function statelessMcp(opts: StatelessMcpOptions = {}) {
       const props = (ctx as { props?: Record<string, unknown> }).props;
       const token = typeof props?.pepitaToken === 'string' ? props.pepitaToken : null;
       // Cannot happen behind OAuthProvider (it 401s first) — fail closed anyway.
-      if (!token) return new Response('unauthorized', { status: 401, headers: CORS });
+      if (!token && !opts.anonymous) return new Response('unauthorized', { status: 401, headers: CORS });
 
       const { APP_API_BASE, APP, INTERNAL_API_SECRET } = env as {
         APP_API_BASE: string;
@@ -106,14 +115,27 @@ export function statelessMcp(opts: StatelessMcpOptions = {}) {
       // nothing but the worker running, layer 2 needs the binding it is
       // reporting the absence of, and layer 3 (the status page's own probe)
       // is what still sees an outage this shape can't self-report.
-      const client = opts.clientFactory
-        ? opts.clientFactory({ apiBase: APP_API_BASE, token })
-        : makeClient({
-            apiBase: APP_API_BASE,
-            token,
-            fetchImpl: watchUpstream(APP ? (APP.fetch.bind(APP) as typeof fetch) : fetch, report)
-          });
-      return handlePost(request, client, { appOrigin: APP_API_BASE }, timeoutMs);
+      const fetchImpl = watchUpstream(APP ? (APP.fetch.bind(APP) as typeof fetch) : fetch, report);
+      const make = (o: ClientOptions): PepitaApi =>
+        opts.clientFactory ? opts.clientFactory(o) : makeClient({ ...o, fetchImpl });
+
+      if (opts.anonymous) {
+        // ⛔ THE SECRET AND THE CALLER'S IP TRAVEL ONLY OVER THE BINDING. Without
+        // it they would go out over the public hostname, so fail closed.
+        if (!opts.clientFactory && (!APP || !INTERNAL_API_SECRET)) {
+          return json({ jsonrpc: '2.0', id: null, error: { code: -32603, message: 'pepita is not reachable just now.' } }, 503);
+        }
+        const ip = request.headers.get('CF-Connecting-IP') ?? '';
+        const caller: AnonymousCaller = {
+          appOrigin: APP_API_BASE,
+          clientFor(key) {
+            const seen: AnonymousSeen = {};
+            return { client: make({ apiBase: APP_API_BASE, anonymous: { secret: INTERNAL_API_SECRET ?? '', ip, key, seen } }), seen };
+          }
+        };
+        return handlePost(request, caller.clientFor().client, { appOrigin: APP_API_BASE }, timeoutMs, caller);
+      }
+      return handlePost(request, make({ apiBase: APP_API_BASE, token: token! }), { appOrigin: APP_API_BASE }, timeoutMs);
     }
   };
 }
@@ -132,7 +154,8 @@ async function handlePost(
   request: Request,
   client: PepitaApi,
   embed: { appOrigin: string },
-  timeoutMs: number
+  timeoutMs: number,
+  anonymous?: AnonymousCaller
 ): Promise<Response> {
   let body: unknown;
   try {
@@ -181,7 +204,12 @@ async function handlePost(
     // reader to wonder what those methods carry. They carry nothing.
     const slug = tool && typeof params?.arguments?.slug === 'string' ? params.arguments.slug : null;
     // Caller-supplied, so escaped: a newline would forge a second log line.
-    console.log(`mcp ${field(m.method)}${tool ? ` ${field(tool)}` : ''}${slug ? ` site=${field(slug)}` : ''}`);
+    // ⛔ NEVER `site_key`: it is the only thing that holds a site built before
+    // sign-in, and it is an argument like any other.
+    console.log(
+      `mcp ${field(m.method)}${tool ? ` ${field(tool)}` : ''}${slug ? ` site=${field(slug)}` : ''}` +
+        (anonymous ? ' anonymous' : '')
+    );
   }
 
   // Notifications (and stray responses) only — nothing to answer. A stateless
@@ -192,7 +220,7 @@ async function handlePost(
     { name: 'pepita', version: SERVER_VERSION },
     { instructions: SERVER_INSTRUCTIONS }
   );
-  registerTools(server, client);
+  registerTools(server, client, anonymous);
   // The MCP Apps upload dropzone `create_upload_link` points at. Beside
   // registerTools, not inside it: the tool tests' fake servers only register tools.
   registerResources(server, embed);
@@ -211,7 +239,7 @@ async function handlePost(
       // a null id on unparseable input); one without an id correlates to no
       // pending request, so it is dropped like any stray response.
       if (msg.id !== undefined && pendingIds.delete(msg.id)) {
-        responses.push(explainUnknownTool(msg));
+        responses.push(withTopLevelSchemes(explainUnknownTool(msg)));
         if (pendingIds.size === 0) settle();
       }
     }
@@ -245,7 +273,17 @@ async function handlePost(
     await server.close().catch(() => {});
   }
 
-  return json(isBatch ? responses : responses[0], 200);
+  // A tool that needs an account, called without one: ask for sign-in the way
+  // this client understands (worker/auth-required.ts).
+  const signIn = signInAnswer(responses, request.headers.get('User-Agent'), resourceMetadataUrl(request.url));
+  if (signIn.kind === 'challenge') {
+    return new Response(JSON.stringify(isBatch ? signIn.body : signIn.body[0]), {
+      status: 401,
+      headers: { ...CORS, 'Content-Type': 'application/json', 'WWW-Authenticate': signIn.header }
+    });
+  }
+  const answered = signIn.kind === 'results' ? signIn.responses : responses;
+  return json(isBatch ? answered : answered[0], 200);
 }
 
 /**

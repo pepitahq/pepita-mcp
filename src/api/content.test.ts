@@ -48,7 +48,7 @@ const bodyRecorder = (answer: unknown, status = 200) => {
 describe('content template client methods', () => {
   it('lists templates', async () => {
     const { api } = client({
-      'GET /api/sites/acme/templates/content': {
+      'GET /api/v1/sites/acme/templates/content': {
         body: { templates: [{ id: 'i1', name: 'blog', sha: 's', sizeBytes: 12, cssKey: null }] }
       }
     });
@@ -59,19 +59,19 @@ describe('content template client methods', () => {
 
   it('reads the SOURCE through open, never by-name', async () => {
     const { api, calls } = client({
-      'POST /api/sites/acme/templates/content/i1/open': {
+      'POST /api/v1/sites/acme/templates/content/i1/open': {
         body: { ok: true, html: '<!doctype html><head><style>a{}</style></head><body><article/></body>' }
       }
     });
     const html = await api.readContentTemplateSource('acme', 'i1');
     expect(html).toContain('<style>');
-    expect(calls).toEqual(['POST /api/sites/acme/templates/content/i1/open']);
+    expect(calls).toEqual(['POST /api/v1/sites/acme/templates/content/i1/open']);
     expect(calls.some((c) => c.includes('by-name'))).toBe(false);
   });
 
   it('reports nothing-pending as an outcome, not an error', async () => {
     const { api } = client({
-      'POST /api/sites/acme/templates/content/i1/save': { body: { saved: false } }
+      'POST /api/v1/sites/acme/templates/content/i1/save': { body: { saved: false } }
     });
     expect(await api.saveContentTemplate('acme', 'i1')).toEqual({ saved: false });
   });
@@ -96,7 +96,7 @@ describe('content template client methods', () => {
 describe('content record client methods', () => {
   it('lists collections', async () => {
     const { api } = client({
-      'GET /api/sites/acme/data/content': { body: { collections: [{ name: 'blog', count: 0 }] } }
+      'GET /api/v1/sites/acme/data/content': { body: { collections: [{ name: 'blog', count: 0 }] } }
     });
     expect(await api.listContentCollections('acme')).toEqual([{ name: 'blog', count: 0 }]);
   });
@@ -115,7 +115,7 @@ describe('content record client methods', () => {
 
   it('posts an import to the batch route and returns the created addresses', async () => {
     const { api, calls } = client({
-      'POST /api/sites/acme/data/content/blog/batch': {
+      'POST /api/v1/sites/acme/data/content/blog/batch': {
         status: 201,
         body: {
           records: [
@@ -135,7 +135,7 @@ describe('content record client methods', () => {
       ],
       hasTemplate: true
     });
-    expect(calls).toEqual(['POST /api/sites/acme/data/content/blog/batch']);
+    expect(calls).toEqual(['POST /api/v1/sites/acme/data/content/blog/batch']);
   });
 
   it('wraps a single-record update in the data key the route reads', async () => {

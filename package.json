@@ -1,6 +1,6 @@
 {
   "name": "pepita-mcp",
-  "version": "0.32.3",
+  "version": "0.33.0",
   "private": true,
   "description": "The pepita MCP server: read, edit, publish and preview pepita websites from Claude and other MCP clients.",
   "license": "MIT",

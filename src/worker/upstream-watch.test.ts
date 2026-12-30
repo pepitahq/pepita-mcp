@@ -30,7 +30,7 @@ describe('watchUpstream — what counts as a failure', () => {
   it('a 200 reports nothing', async () => {
     const { seen, report } = collector();
     const wrapped = watchUpstream(upstream(() => new Response('{}', { status: 200 })).fn, report);
-    await wrapped('https://app.test/api/sites');
+    await wrapped('https://app.test/api/v1/sites');
     expect(seen).toEqual([]);
     expect(console.error).not.toHaveBeenCalled();
   });
@@ -40,7 +40,7 @@ describe('watchUpstream — what counts as a failure', () => {
   it('a 404 reports nothing', async () => {
     const { seen, report } = collector();
     const wrapped = watchUpstream(upstream(() => new Response('no', { status: 404 })).fn, report);
-    await wrapped('https://app.test/api/sites/typo');
+    await wrapped('https://app.test/api/v1/sites/typo');
     expect(seen).toEqual([]);
     expect(console.error).not.toHaveBeenCalled();
   });
@@ -48,16 +48,16 @@ describe('watchUpstream — what counts as a failure', () => {
   it('a 522 reports once, with the status and no thrown message', async () => {
     const { seen, report } = collector();
     const wrapped = watchUpstream(upstream(() => new Response('', { status: 522 })).fn, report);
-    await wrapped('https://app.test/api/sites', { method: 'GET' });
+    await wrapped('https://app.test/api/v1/sites', { method: 'GET' });
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toEqual({ method: 'GET', path: '/api/sites', status: 522, error: null });
+    expect(seen[0]).toEqual({ method: 'GET', path: '/api/v1/sites', status: 522, error: null });
     expect(console.error).toHaveBeenCalledTimes(1);
   });
 
   it('a 500 reports too — the boundary is >= 500, not == 522', async () => {
     const { seen, report } = collector();
     const wrapped = watchUpstream(upstream(() => new Response('', { status: 500 })).fn, report);
-    await wrapped('https://app.test/api/sites');
+    await wrapped('https://app.test/api/v1/sites');
     expect(seen).toHaveLength(1);
     expect(seen[0].status).toBe(500);
   });
@@ -68,18 +68,18 @@ describe('watchUpstream — what counts as a failure', () => {
       upstream(() => Promise.reject(new Error('connection lost'))).fn,
       report
     );
-    await expect(wrapped('https://app.test/api/sites', { method: 'POST' })).rejects.toThrow(
+    await expect(wrapped('https://app.test/api/v1/sites', { method: 'POST' })).rejects.toThrow(
       'connection lost'
     );
     expect(seen).toEqual([
-      { method: 'POST', path: '/api/sites', status: null, error: 'connection lost' }
+      { method: 'POST', path: '/api/v1/sites', status: null, error: 'connection lost' }
     ]);
   });
 
   it('passes the response through untouched', async () => {
     const { report } = collector();
     const wrapped = watchUpstream(upstream(() => new Response('body!', { status: 522 })).fn, report);
-    const res = await wrapped('https://app.test/api/sites');
+    const res = await wrapped('https://app.test/api/v1/sites');
     expect(res.status).toBe(522);
     expect(await res.text()).toBe('body!');
   });
@@ -88,16 +88,16 @@ describe('watchUpstream — what counts as a failure', () => {
     const { report } = collector();
     const up = upstream(() => new Response('{}', { status: 200 }));
     const wrapped = watchUpstream(up.fn, report);
-    await wrapped('https://app.test/api/sites?x=1');
-    expect(up.urls).toEqual(['https://app.test/api/sites?x=1']);
+    await wrapped('https://app.test/api/v1/sites?x=1');
+    expect(up.urls).toEqual(['https://app.test/api/v1/sites?x=1']);
   });
 });
 
 describe('pathOf — the query string never survives', () => {
   // Tokens ride in query strings. This is the reason the whole helper exists.
   it('strips the query from a string url', () => {
-    expect(pathOf('https://app.test/api/sites/acme/download?token=SECRET')).toBe(
-      '/api/sites/acme/download'
+    expect(pathOf('https://app.test/api/v1/sites/acme/download?token=SECRET')).toBe(
+      '/api/v1/sites/acme/download'
     );
   });
 
@@ -116,15 +116,15 @@ describe('pathOf — the query string never survives', () => {
 
 describe('failureLine — one line, no secrets', () => {
   it('names the status when a response came back', () => {
-    expect(failureLine({ method: 'GET', path: '/api/sites', status: 522, error: null })).toBe(
-      '[mcp-upstream] GET /api/sites -> status 522'
+    expect(failureLine({ method: 'GET', path: '/api/v1/sites', status: 522, error: null })).toBe(
+      '[mcp-upstream] GET /api/v1/sites -> status 522'
     );
   });
 
   it('names the thrown message when none did', () => {
     expect(
-      failureLine({ method: 'POST', path: '/api/sites', status: null, error: 'connection lost' })
-    ).toBe('[mcp-upstream] POST /api/sites -> threw connection lost');
+      failureLine({ method: 'POST', path: '/api/v1/sites', status: null, error: 'connection lost' })
+    ).toBe('[mcp-upstream] POST /api/v1/sites -> threw connection lost');
   });
 });
 
@@ -142,7 +142,7 @@ function recordingApp(respond: () => Response = () => new Response('{}', { statu
 describe('makeUpstreamReporter', () => {
   const failure: UpstreamFailure = {
     method: 'GET',
-    path: '/api/sites',
+    path: '/api/v1/sites',
     status: 522,
     error: null
   };
@@ -160,12 +160,12 @@ describe('makeUpstreamReporter', () => {
     await Promise.all(pending);
 
     expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe('https://app.test/api/internal/log-error');
+    expect(calls[0].url).toBe('https://app.test/api/v1/internal/log-error');
     expect(calls[0].init?.method).toBe('POST');
     expect(new Headers(calls[0].init?.headers).get('x-internal-secret')).toBe('internal-1');
     expect(JSON.parse(String(calls[0].init?.body))).toEqual({
       kind: 'mcp_upstream',
-      detail: '[mcp-upstream] GET /api/sites -> status 522'
+      detail: '[mcp-upstream] GET /api/v1/sites -> status 522'
     });
   });
 

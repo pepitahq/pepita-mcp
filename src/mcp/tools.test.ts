@@ -213,10 +213,10 @@ describe('content tools', () => {
 
   // Asserted EXACTLY, not as a floor: a floor cannot notice a tool that silently
   // stopped registering.
-  it('takes the surface to 53 tools', () => {
+  it('takes the surface to 54 tools', () => {
     // Update this count, and the worker's own count in stateless-mcp.test.ts,
     // whenever a tool is added or removed.
-    expect(descs.size).toBe(53);
+    expect(descs.size).toBe(54);
   });
 
   it('exposes the collection FILES as two tools, addressed by file name', () => {
@@ -297,6 +297,7 @@ describe('directory-facing annotations', () => {
     const open = [...configs].filter(([, c]) => c.annotations?.openWorldHint).map(([n]) => n);
     expect(open.sort()).toEqual([
       'add_content_image',
+      'claim_site',
       'create_preview',
       'create_site',
       'create_upload_link',

@@ -466,7 +466,7 @@ describe('content images', () => {
   it('hands back a ready-to-run command and says what the reply carries', async () => {
     const api = fake({
       contentImageUploadTicket: async () => ({
-        uploadUrl: 'https://app.pepita.dev/api/sites/acme/data/content/recept/images?__pepita_up=tok',
+        uploadUrl: 'https://app.pepita.dev/api/v1/sites/acme/data/content/recept/images?__pepita_up=tok',
         expiresAt: Date.now() + 10 * 60 * 1000,
         maxBytes: 5 * 1024 * 1024,
         contentType: 'application/octet-stream',

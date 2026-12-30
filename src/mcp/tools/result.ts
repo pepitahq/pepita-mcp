@@ -83,11 +83,12 @@ const ACTIONS: Record<string, string> = {
   set_name: 'renaming things',
   list_undo_history: 'seeing its undo history',
   undo_step: 'undoing changes',
-  redo_step: 'redoing changes'
+  redo_step: 'redoing changes',
+  claim_site: 'adding websites'
 };
 
 /** Tools whose refusal is about the workspace, not one website. */
-const WORKSPACE_TOOLS = new Set(['list_sites', 'create_site']);
+const WORKSPACE_TOOLS = new Set(['list_sites', 'create_site', 'claim_site']);
 
 /** The sentence a refused tool answers with. Exported for the tests. */
 export function refusalText(tool: string, action?: string): string {

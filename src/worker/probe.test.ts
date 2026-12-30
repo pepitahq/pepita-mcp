@@ -36,7 +36,7 @@ function env(over: Partial<ProbeEnv> = {}): ProbeEnv {
 
 describe('GET /__probe', () => {
   // 401, not 403: this endpoint's secret family is STATUS_PROBE_SECRET, whose
-  // only other member — the app's /api/internal/health — answers 401.
+  // only other member — the app's /api/v1/internal/health — answers 401.
   it('refuses a wrong secret', async () => {
     const res = await handleProbe(req('wrong'), env());
     expect(res.status).toBe(401);
@@ -58,7 +58,7 @@ describe('GET /__probe', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ binding: 'up' });
     // The whole chain — route → worker → APP binding → app — is what this exercises.
-    expect(a.urls).toEqual(['https://app.test/api/internal/health']);
+    expect(a.urls).toEqual(['https://app.test/api/v1/internal/health']);
     expect(a.headers[0].get('x-status-probe-secret')).toBe('probe-1');
   });
 

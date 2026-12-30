@@ -15,6 +15,6 @@ export interface OnboardingApi {
 
 export function onboardingApi(json: <T>(path: string, init?: RequestInit) => Promise<T>): OnboardingApi {
   return {
-    listSitesWithOnboarding: () => json<{ sites: SiteRef[]; onboarding?: OnboardingRef }>('/api/sites')
+    listSitesWithOnboarding: () => json<{ sites: SiteRef[]; onboarding?: OnboardingRef }>('/api/v1/sites')
   };
 }

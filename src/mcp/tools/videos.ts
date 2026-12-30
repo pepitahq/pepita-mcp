@@ -65,7 +65,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
   }
 
   // The wire shape is `VideoAsset` (api/types.ts) — the exact rows
-  // `GET /api/sites/[slug]/assets` returns.
+  // `GET /api/v1/sites/[slug]/assets` returns.
 
   const enc = encodeURIComponent;
 
@@ -84,7 +84,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     async ({ slug }) => {
       try {
         const res = await client.json<{ enabled: boolean; assets: VideoAsset[] }>(
-          `/api/sites/${enc(slug)}/assets`
+          `/api/v1/sites/${enc(slug)}/assets`
         );
         if (!res.enabled) return ok(GATED);
         if (res.assets.length === 0) return ok('No video assets yet.');
@@ -110,7 +110,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
       try {
         // The route 302s to a presigned GET; take the Location rather than
         // following it (we want the URL, not a gigabyte of body).
-        const res = await client.raw(`/api/sites/${enc(slug)}/assets/${enc(id)}/original`, {
+        const res = await client.raw(`/api/v1/sites/${enc(slug)}/assets/${enc(id)}/original`, {
           redirect: 'manual'
         });
         if (res.status === 403) return forbidden('get_video_original_url', res);
@@ -146,7 +146,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     },
     async ({ slug, id, new_name }) => {
       try {
-        const res = await client.raw(`/api/sites/${enc(slug)}/assets/${enc(id)}`, {
+        const res = await client.raw(`/api/v1/sites/${enc(slug)}/assets/${enc(id)}`, {
           method: 'PATCH',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ filename: new_name })
@@ -175,7 +175,7 @@ export function registerVideoTools(server: McpServer, client: PepitaApi): void {
     },
     async ({ slug, id }) => {
       try {
-        const res = await client.raw(`/api/sites/${enc(slug)}/assets/${enc(id)}`, { method: 'DELETE' });
+        const res = await client.raw(`/api/v1/sites/${enc(slug)}/assets/${enc(id)}`, { method: 'DELETE' });
         if (res.status === 403) return forbidden('delete_video', res);
         if (!res.ok) return fail(`delete_video failed: ${res.status} ${await res.text()}`);
         return ok(`Video asset ${id} deleted — it no longer plays anywhere it was referenced.`);

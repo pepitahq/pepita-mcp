@@ -104,7 +104,7 @@ export interface ReporterDeps {
 }
 
 /**
- * Layer 2: a fire-and-forget POST to the app's /api/internal/log-error.
+ * Layer 2: a fire-and-forget POST to the app's /api/v1/internal/log-error.
  *
  * IT USES THE RAW `app.fetch`, NEVER `watchUpstream`'d — a wrapped reporter
  * would report its own failed report, forever. This is the one outbound call
@@ -130,7 +130,7 @@ export function makeUpstreamReporter(deps: ReporterDeps): UpstreamReporter {
     try {
       if (!deps.app || !deps.secret) return;
       const sent = deps.app
-        .fetch(`${deps.apiBase}/api/internal/log-error`, {
+        .fetch(`${deps.apiBase}/api/v1/internal/log-error`, {
           method: 'POST',
           headers: {
             'content-type': 'application/json',

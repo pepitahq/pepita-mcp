@@ -49,7 +49,7 @@ describe('SERVER_INSTRUCTIONS', () => {
   });
 
   it('stays a lean always-loaded text', () => {
-    expect(SERVER_INSTRUCTIONS.length).toBeLessThan(2600); // ~2× today's ~1200
+    expect(SERVER_INSTRUCTIONS.length).toBeLessThan(2900); // 2600 until sites before sign-in
   });
 
   // The platform's own vendors come from HIDDEN_VENDORS (set in CI), so this
@@ -113,7 +113,18 @@ describe('the proactive rule', () => {
   it('stays inside the always-loaded budget', () => {
     // The cap is asserted above too; this one exists so a future edit to THIS rule
     // fails here, next to the reason, rather than in a test about something else.
-    expect(SERVER_INSTRUCTIONS.length).toBeLessThan(2600);
+    expect(SERVER_INSTRUCTIONS.length).toBeLessThan(2900);
+  });
+
+  // Before sign-in, a site is held only by its key: a model that repeats it in
+  // a reply hands the site to whoever reads the conversation, and one that never
+  // gives the claim link leaves the person nothing to keep.
+  it('says a site can be built before sign-in, how its key is kept, and how it is claimed', () => {
+    expect(SERVER_INSTRUCTIONS).toMatch(/not signed in can still have ONE site built/);
+    expect(SERVER_INSTRUCTIONS).toMatch(/site_key on every call/);
+    expect(SERVER_INSTRUCTIONS).toMatch(/never write it out/);
+    expect(SERVER_INSTRUCTIONS).toMatch(/claim link in every reply/);
+    expect(SERVER_INSTRUCTIONS).toContain('claim_site');
   });
 });
 

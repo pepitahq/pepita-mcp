@@ -2,6 +2,7 @@ import type { TemplateImageMeta, TemplateMeta } from '../platform/wire';
 import type { ContentTemplateMeta } from '../platform/wire';
 import type { FormRecordWire } from '../platform/forms';
 import { onboardingApi } from './onboarding';
+import { ANONYMOUS_KEY_HEADER, CLIENT_IP_HEADER, EXPIRES_HEADER, INTERNAL_SECRET_HEADER, SIGN_IN_REQUIRED, anonymousApi, anonymousPath, signInRequired } from './anonymous';
 import { undoHistoryApi, type TreeResponse, type SiteRef, type WorkspaceRef, type ServedPageWire, type SiteOverviewWire, type PepitaApiOptions, type PepitaApi, type TemplateWriteConflict, type ContentCollection, type ContentRecordWire, type FormCollection, type Balance } from './types';
 /** The pepita API client: the implementation. */
 
@@ -27,7 +28,7 @@ export class PepitaHttpError extends Error {
  * Refuses a path with an empty, `.` or `..` segment. Names and ids are
  * percent-encoded into their segment, but `encodeURIComponent` leaves dots
  * alone and URL parsing resolves `..`, so a name of `..` would otherwise turn
- * `/api/sites/s/previews/..` into `/api/sites/s/`: a route no tool offers.
+ * `/api/v1/sites/s/previews/..` into `/api/v1/sites/s/`: a route no tool offers.
  */
 export function refuseDotSegments(path: string): void {
   const segments = path.split('?')[0].split('/').slice(1);
@@ -52,7 +53,22 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
   async function raw(path: string, init: RequestInit = {}): Promise<Response> {
     refuseDotSegments(path);
     const headers = new Headers(init.headers);
-    if (opts.token) headers.set('authorization', `Bearer ${opts.token}`);
+    const anon = opts.anonymous;
+    if (anon) {
+      // A site built before sign-in: the anonymous route, or a refusal the
+      // model reads as "sign in first" (api/anonymous.ts). Never a token.
+      const routed = anonymousPath(init.method ?? 'GET', path);
+      if (!routed) {
+        if (anon.seen) anon.seen.code = SIGN_IN_REQUIRED;
+        throw signInRequired();
+      }
+      path = routed;
+      headers.set(INTERNAL_SECRET_HEADER, anon.secret);
+      headers.set(CLIENT_IP_HEADER, anon.ip);
+      if (anon.key) headers.set(ANONYMOUS_KEY_HEADER, anon.key);
+    } else if (opts.token) {
+      headers.set('authorization', `Bearer ${opts.token}`);
+    }
     /**
      * ⛔ `Accept: application/json`, AND THIS IS THE HEADER THAT DECIDES WHETHER
      * A MESSAGE ARRIVES AT ALL.
@@ -92,7 +108,17 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
     }
     // A redirect is never followed: every call names its route exactly, and a
     // followed redirect would run a route the caller didn't name.
-    return await doFetch(`${base}${path}`, { redirect: 'manual', ...init, headers });
+    const res = await doFetch(`${base}${path}`, { redirect: 'manual', ...init, headers });
+    const expires = anon ? Number(res.headers.get(EXPIRES_HEADER)) : NaN;
+    if (anon?.seen && Number.isFinite(expires) && expires > 0) anon.seen.expiresAt = expires;
+    // The refusal's code, for the tool layer: a tool's own catch keeps only the
+    // message, and "the switch is off", "claimed" and "expired" each need their
+    // own answer (mcp/anonymous.ts).
+    if (anon?.seen && !res.ok) {
+      const body = (await res.clone().json().catch(() => null)) as { code?: unknown } | null;
+      if (typeof body?.code === 'string') anon.seen.code = body.code;
+    }
+    return res;
   }
   /**
    * ⛔ THE SERVER'S OWN WORDS, SHARED by `json()` and every `raw()` caller below.
@@ -131,42 +157,43 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
 
   return {
     ...undoHistoryApi(raw, httpError),
+    ...anonymousApi(json),
     raw,
     json,
     ...onboardingApi(json),
-    listSites: async () => (await json<{ sites: SiteRef[] }>('/api/sites')).sites,
+    listSites: async () => (await json<{ sites: SiteRef[] }>('/api/v1/sites')).sites,
     buildingGuide: async (topic) => {
       // Plain text on success. The default JSON Accept stays, so an error still
       // arrives as `{ message }` rather than an HTML page.
-      const res = await raw(`/api/mcp/guide/${enc(topic)}`);
+      const res = await raw(`/api/v1/mcp/guide/${enc(topic)}`);
       if (!res.ok) throw await httpError(res, `GET guide ${topic}`);
       return await res.text();
     },
-    listWorkspaces: async () => (await json<{ workspaces: WorkspaceRef[] }>('/api/workspaces')).workspaces,
+    listWorkspaces: async () => (await json<{ workspaces: WorkspaceRef[] }>('/api/v1/workspaces')).workspaces,
     createSite(name, opts) {
       // draftUrl only exists on pre-redesign servers (previews are minted on
       // demand). Omitted flags and workspace stay out of the body (undefined is
       // dropped) so the server decides: its defaults, and the workspace or 400
       // `workspace_required`. Analytics is not sendable: it is mandatory.
-      return json<Awaited<ReturnType<PepitaApi['createSite']>>>('/api/sites', {
+      return json<Awaited<ReturnType<PepitaApi['createSite']>>>('/api/v1/sites', {
         method: 'POST',
         body: JSON.stringify({ name, embeddable: opts?.embeddable, aiVisible: opts?.aiVisible, workspaceId: opts?.workspaceId })
       });
     },
     renameSite(slug, name) {
-      return json<{ slug: string; name: string }>(`/api/sites/${enc(slug)}`, {
+      return json<{ slug: string; name: string }>(`/api/v1/sites/${enc(slug)}`, {
         method: 'PATCH',
         body: JSON.stringify({ name })
       });
     },
     createCollection(slug, kind, name) {
-      return json<{ tag: string; name: string }>(`/api/sites/${enc(slug)}/collections`, {
+      return json<{ tag: string; name: string }>(`/api/v1/sites/${enc(slug)}/collections`, {
         method: 'POST',
         body: JSON.stringify({ kind, name })
       });
     },
     renameCollection(slug, tag, name) {
-      return json<{ tag: string; name: string }>(`/api/sites/${enc(slug)}/collections/${enc(tag)}`, {
+      return json<{ tag: string; name: string }>(`/api/v1/sites/${enc(slug)}/collections/${enc(tag)}`, {
         method: 'PUT',
         body: JSON.stringify({ name })
       });
@@ -175,7 +202,7 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       // The endpoint returns the whole billing view (payment history, recent AI
       // turns); a caller asking "what have I got left?" wants one field, so
       // narrow here rather than leaking the rest into every consumer.
-      const body = await json<{ ai: Balance }>('/api/me/billing');
+      const body = await json<{ ai: Balance }>('/api/v1/me/billing');
       return { balanceMicroUsd: body.ai.balanceMicroUsd };
     },
     getTree(slug, branch) {
@@ -184,13 +211,13 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       // We send NO ?branch= param for the working copy — never the retired
       // `develop` branch, which no longer exists.
       const qs = branch ? `?branch=${enc(branch)}` : '';
-      return json<TreeResponse>(`/api/sites/${enc(slug)}/tree${qs}`);
+      return json<TreeResponse>(`/api/v1/sites/${enc(slug)}/tree${qs}`);
     },
     async writeFile(slug, path, content, encoding, expectedSha) {
       // The FIELD's presence is the switch, not its value — the route reads
       // `hasOwnProperty('expectedSha')`, so spreading it in only when the caller
       // supplied one is what keeps every existing call a blind overwrite.
-      const res = await raw(`/api/sites/${enc(slug)}/draft/write`, {
+      const res = await raw(`/api/v1/sites/${enc(slug)}/draft/write`, {
         method: 'POST',
         body: JSON.stringify({
           path,
@@ -202,47 +229,47 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       if (!res.ok) throw await httpError(res, `write ${path}`);
     },
     async deleteFile(slug, path) {
-      const res = await raw(`/api/sites/${enc(slug)}/draft/delete`, {
+      const res = await raw(`/api/v1/sites/${enc(slug)}/draft/delete`, {
         method: 'POST',
         body: JSON.stringify({ path })
       });
       if (!res.ok) throw await httpError(res, `delete ${path}`);
     },
     publish(slug) {
-      return json<{ productionUrl: string }>(`/api/sites/${enc(slug)}/publish`, { method: 'POST' });
+      return json<{ productionUrl: string }>(`/api/v1/sites/${enc(slug)}/publish`, { method: 'POST' });
     },
     createPreview(slug) {
-      return json<{ name: string; url: string; sha: string }>(`/api/sites/${enc(slug)}/previews`, {
+      return json<{ name: string; url: string; sha: string }>(`/api/v1/sites/${enc(slug)}/previews`, {
         method: 'POST'
       });
     },
     async listPreviews(slug) {
       return (
         await json<{ previews: Array<{ name: string; url: string; sha: string; createdAt: number }> }>(
-          `/api/sites/${enc(slug)}/previews`
+          `/api/v1/sites/${enc(slug)}/previews`
         )
       ).previews;
     },
     updatePreview(slug, name) {
       return json<{ name: string; url: string; sha: string }>(
-        `/api/sites/${enc(slug)}/previews/${enc(name)}`,
+        `/api/v1/sites/${enc(slug)}/previews/${enc(name)}`,
         { method: 'POST' }
       );
     },
     async deletePreview(slug, name) {
-      const res = await raw(`/api/sites/${enc(slug)}/previews/${enc(name)}`, { method: 'DELETE' });
+      const res = await raw(`/api/v1/sites/${enc(slug)}/previews/${enc(name)}`, { method: 'DELETE' });
       if (!res.ok) throw await httpError(res, `delete preview ${name}`);
     },
     servedPage(slug, path, state) {
       const q = new URLSearchParams({ path });
       if (state && state !== 'working') q.set('state', state);
-      return json<ServedPageWire>(`/api/sites/${enc(slug)}/served?${q}`);
+      return json<ServedPageWire>(`/api/v1/sites/${enc(slug)}/served?${q}`);
     },
     siteOverview(slug) {
-      return json<SiteOverviewWire>(`/api/sites/${enc(slug)}/overview`);
+      return json<SiteOverviewWire>(`/api/v1/sites/${enc(slug)}/overview`);
     },
     async listFormCollections(slug) {
-      return (await json<{ collections: FormCollection[] }>(`/api/sites/${enc(slug)}/data/form`))
+      return (await json<{ collections: FormCollection[] }>(`/api/v1/sites/${enc(slug)}/data/form`))
         .collections;
     },
     getFormRecords(slug, name) {
@@ -251,13 +278,13 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       // 1000 characters, so callers filter by source with `filterByBranch`
       // instead of asking the server to.
       return json<{ fields: string[]; records: FormRecordWire[] }>(
-        `/api/sites/${enc(slug)}/data/form/${enc(name)}`
+        `/api/v1/sites/${enc(slug)}/data/form/${enc(name)}`
       );
     },
     async exportFormRecords(slug, name, opts) {
       const q = new URLSearchParams({ format: opts.format });
       if (opts.branch) q.set('branch', opts.branch);
-      const res = await raw(`/api/sites/${enc(slug)}/data/form/${enc(name)}/export?${q}`);
+      const res = await raw(`/api/v1/sites/${enc(slug)}/data/form/${enc(name)}/export?${q}`);
       // ⛔ `httpError` rather than a composed string, and `code` is the reason
       // rather than tidiness: this route's `form_fields_too_wide` is the one
       // refusal a caller is documented to branch on by CODE (the message is copy
@@ -271,13 +298,13 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       };
     },
     async listTemplates(slug) {
-      return (await json<{ templates: TemplateMeta[] }>(`/api/sites/${enc(slug)}/templates/email`)).templates;
+      return (await json<{ templates: TemplateMeta[] }>(`/api/v1/sites/${enc(slug)}/templates/email`)).templates;
     },
     readTemplate(slug, id) {
-      return json<TemplateMeta & { html: string }>(`/api/sites/${enc(slug)}/templates/email/${enc(id)}`);
+      return json<TemplateMeta & { html: string }>(`/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}`);
     },
     createTemplate(slug, name, html) {
-      return json(`/api/sites/${enc(slug)}/templates/email`, {
+      return json(`/api/v1/sites/${enc(slug)}/templates/email`, {
         method: 'POST',
         body: JSON.stringify(html === undefined ? { name } : { name, html })
       });
@@ -285,7 +312,7 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
     async updateTemplate(slug, id, body) {
       // A 409 is a NORMAL outcome (CAS conflict) carrying the server's current
       // state so the caller can re-plan — resolve it, don't throw it.
-      const res = await raw(`/api/sites/${enc(slug)}/templates/email/${enc(id)}`, {
+      const res = await raw(`/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}`, {
         method: 'PUT',
         body: JSON.stringify(body)
       });
@@ -294,7 +321,7 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       return { ok: true, sha: ((await res.json()) as { sha: string }).sha };
     },
     async saveTemplate(slug, id) {
-      const res = await raw(`/api/sites/${enc(slug)}/templates/email/${enc(id)}/save`, { method: 'POST' });
+      const res = await raw(`/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}/save`, { method: 'POST' });
       if (res.ok) return { ok: true };
       const body = (await res.json().catch(() => null)) as { message?: string; code?: string } | null;
       const message = body?.message ?? `save → ${res.status}`;
@@ -307,17 +334,17 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       return { ok: false, reason: message };
     },
     async deleteTemplate(slug, id) {
-      await json(`/api/sites/${enc(slug)}/templates/email/${enc(id)}`, { method: 'DELETE' });
+      await json(`/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}`, { method: 'DELETE' });
     },
     async templateImages(slug, id) {
       return (
         await json<{ images: TemplateImageMeta[] }>(
-          `/api/sites/${enc(slug)}/templates/email/${enc(id)}/images`
+          `/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}/images`
         )
       ).images;
     },
     uploadTemplateImage(slug, id, name, bytes) {
-      return json<TemplateImageMeta>(`/api/sites/${enc(slug)}/templates/email/${enc(id)}/images`, {
+      return json<TemplateImageMeta>(`/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}/images`, {
         method: 'POST',
         headers: { 'X-Pepita-Image-Name': name },
         body: bytes
@@ -327,7 +354,7 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       // DELETE answers 204 with no body — nothing for `json()` to parse — so
       // check the status by hand, same shape as deletePreview above.
       const res = await raw(
-        `/api/sites/${enc(slug)}/templates/email/${enc(id)}/images/${enc(name)}`,
+        `/api/v1/sites/${enc(slug)}/templates/email/${enc(id)}/images/${enc(name)}`,
         { method: 'DELETE' }
       );
       // The refusals behind this route are written for a person to read ("SVG is
@@ -338,14 +365,14 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
 
     // ── Dynamic content: templates ─────────────────────────────────────────
     async listContentTemplates(slug) {
-      return (await json<{ templates: Array<ContentTemplateMeta & { displayName?: string }> }>(`/api/sites/${enc(slug)}/templates/content`))
+      return (await json<{ templates: Array<ContentTemplateMeta & { displayName?: string }> }>(`/api/v1/sites/${enc(slug)}/templates/content`))
         .templates;
     },
     createContentTemplate(slug, name, html) {
       // `html` stays OUT of the body when absent — JSON.stringify drops an
       // undefined value, and the server's "no html means seed the starter" branch
       // reads an ABSENT key, not an empty string.
-      return json<{ id: string; sha: string }>(`/api/sites/${enc(slug)}/templates/content`, {
+      return json<{ id: string; sha: string }>(`/api/v1/sites/${enc(slug)}/templates/content`, {
         method: 'POST',
         body: JSON.stringify({ name, html })
       });
@@ -356,8 +383,8 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       // through it deletes the site's styling in silence.
       const res = await json<{ ok: boolean; html: string }>(
         layout
-          ? `/api/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}/open`
-          : `/api/sites/${enc(slug)}/templates/content/${enc(id)}/open`,
+          ? `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}/open`
+          : `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/open`,
         { method: 'POST' }
       );
       return res.html;
@@ -365,37 +392,37 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
     async writeContentTemplate(slug, id, html, layout) {
       await json<{ ok: true }>(
         layout
-          ? `/api/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}`
-          : `/api/sites/${enc(slug)}/templates/content/${enc(id)}`,
+          ? `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}`
+          : `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}`,
         { method: 'PUT', body: JSON.stringify({ html }) }
       );
     },
     saveContentTemplate(slug, id, layout) {
       return json<{ saved: boolean; sha?: string }>(
         layout
-          ? `/api/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}/save`
-          : `/api/sites/${enc(slug)}/templates/content/${enc(id)}/save`,
+          ? `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}/save`
+          : `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/save`,
         { method: 'POST' }
       );
     },
     async deleteContentTemplate(slug, id, layout) {
       await json<{ ok: true }>(
         layout
-          ? `/api/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}`
-          : `/api/sites/${enc(slug)}/templates/content/${enc(id)}`,
+          ? `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/variants/${enc(layout)}`
+          : `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}`,
         { method: 'DELETE' }
       );
     },
     async readContentAsset(slug, id, kind) {
       return (
         await json<{ text: string | null }>(
-          `/api/sites/${enc(slug)}/templates/content/${enc(id)}/assets/${enc(kind)}`
+          `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/assets/${enc(kind)}`
         )
       ).text;
     },
     async writeContentAsset(slug, id, kind, text) {
       await json<{ ok: true }>(
-        `/api/sites/${enc(slug)}/templates/content/${enc(id)}/assets/${enc(kind)}`,
+        `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/assets/${enc(kind)}`,
         {
           method: 'PUT',
           // ⛔ NOT a form content-type — `isForbiddenCrossSiteRequest` refuses those
@@ -409,13 +436,13 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
     },
     async createContentLayout(slug, id, layout, html) {
       await json<{ ok: true; variant: string }>(
-        `/api/sites/${enc(slug)}/templates/content/${enc(id)}/variants`,
+        `/api/v1/sites/${enc(slug)}/templates/content/${enc(id)}/variants`,
         { method: 'POST', body: JSON.stringify({ variant: layout, html }) }
       );
     },
     async addContentImageFromUrl(slug, name, url) {
       const res = await json<{ url: string }>(
-        `/api/sites/${enc(slug)}/data/content/${enc(name)}/images`,
+        `/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/images`,
         {
           // The JSON content-type is what selects the URL branch on that route —
           // it does not sniff the body, because a picture's first bytes are
@@ -435,14 +462,14 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
         contentType: string;
         example: string;
       }>(
-        `/api/sites/${enc(slug)}/data/content/${enc(name)}/images/upload-url`,
+        `/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/images/upload-url`,
         { method: 'POST' }
       );
     },
 
     // ── Dynamic content: records ───────────────────────────────────────────
     async listContentCollections(slug) {
-      return (await json<{ collections: ContentCollection[] }>(`/api/sites/${enc(slug)}/data/content`))
+      return (await json<{ collections: ContentCollection[] }>(`/api/v1/sites/${enc(slug)}/data/content`))
         .collections;
     },
     getContentRecords(slug, name, opts) {
@@ -454,12 +481,12 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       if (opts?.oldest) q.set('oldest', '1');
       const qs = q.toString();
       return json<{ records: ContentRecordWire[]; total: number; oldestFirst: boolean }>(
-        `/api/sites/${enc(slug)}/data/content/${enc(name)}${qs ? `?${qs}` : ''}`
+        `/api/v1/sites/${enc(slug)}/data/content/${enc(name)}${qs ? `?${qs}` : ''}`
       );
     },
     async addContentRecords(slug, name, records) {
       return await json<{ records: Array<{ id: string; slug: string }>; hasTemplate?: boolean }>(
-        `/api/sites/${enc(slug)}/data/content/${enc(name)}/batch`,
+        `/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/batch`,
         {
           method: 'POST',
           body: JSON.stringify({ records })
@@ -467,31 +494,31 @@ export function makePepitaApi(opts: PepitaApiOptions): PepitaApi {
       );
     },
     async putContentRecord(slug, name, id, data) {
-      await json<{ ok: true }>(`/api/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}`, {
+      await json<{ ok: true }>(`/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}`, {
         method: 'PUT',
         body: JSON.stringify({ data })
       });
     },
     async deleteContentRecord(slug, name, id) {
-      await json<{ ok: true }>(`/api/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}`, {
+      await json<{ ok: true }>(`/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}`, {
         method: 'DELETE'
       });
     },
     async setContentRecordLive(slug, name, id, live) {
       await json<{ ok: true }>(
-        `/api/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}/live`,
+        `/api/v1/sites/${enc(slug)}/data/content/${enc(name)}/${enc(id)}/live`,
         { method: 'POST', body: JSON.stringify({ live }) }
       );
     },
     // ── Storage ────────────────────────────────────────────────────────────
     listStorageFiles(slug) {
-      return json(`/api/sites/${enc(slug)}/storage`);
+      return json(`/api/v1/sites/${enc(slug)}/storage`);
     },
     createUploadRequest(slug, body) {
-      return json(`/api/sites/${enc(slug)}/upload-requests`, { method: 'POST', body: JSON.stringify(body) });
+      return json(`/api/v1/sites/${enc(slug)}/upload-requests`, { method: 'POST', body: JSON.stringify(body) });
     },
     async deleteStorageFile(slug, id) {
-      const res = await raw(`/api/sites/${enc(slug)}/storage/${enc(id)}`, { method: 'DELETE' });
+      const res = await raw(`/api/v1/sites/${enc(slug)}/storage/${enc(id)}`, { method: 'DELETE' });
       if (!res.ok) throw await httpError(res, `delete storage file ${id}`);
     }
   };

@@ -55,7 +55,7 @@ describe('auth-handler default export — the pathname dispatcher', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ binding: 'up' });
     // Proves the request actually reached checkBinding's app call, not a stub.
-    expect(a.urls).toEqual(['https://app.test/api/internal/health']);
+    expect(a.urls).toEqual(['https://app.test/api/v1/internal/health']);
   });
 
   it('routes GET /__probe with a wrong secret to the probe\'s own 401, not the 404 default', async () => {

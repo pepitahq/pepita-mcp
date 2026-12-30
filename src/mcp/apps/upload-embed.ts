@@ -9,7 +9,7 @@
  * fetched through `resources/read` anyway. So this is a small hand-written page
  * with an inline script (nothing here bundles browser code), speaking the MCP Apps
  * postMessage JSON-RPC to the host and calling the same session-less
- * `/api/upload-requests/{id}` routes as the page: one `PUT` per file, whose
+ * `/api/v1/upload-requests/{id}` routes as the page: one `PUT` per file, whose
  * bytes the app streams into Storage, so the embed talks to the app's origin
  * only. It takes STORAGE files only: a videos request shows a button that opens
  * the page, because the video pipeline needs a streaming SHA-256 and a multipart
@@ -29,7 +29,7 @@ export const UPLOAD_UI_URI = 'ui://pepita/upload';
 export const UPLOAD_UI_MIME = 'text/html;profile=mcp-app';
 
 export interface UploadEmbedConfig {
-  /** Where `/api/upload-requests/…` lives: the app's origin. */
+  /** Where `/api/v1/upload-requests/…` lives: the app's origin. */
   appOrigin: string;
 }
 

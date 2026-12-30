@@ -1,6 +1,6 @@
 /**
  * The building guide's topics. The text itself is served by pepita
- * (`GET /api/mcp/guide/:topic`), where it shares its contracts with pepita's
+ * (`GET /api/v1/mcp/guide/:topic`), where it shares its contracts with pepita's
  * in-editor AI, so a wording change ships without a connector release. A new
  * topic needs one: the list is the tool's input schema.
  */

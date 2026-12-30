@@ -129,7 +129,7 @@ describe('write_email_template (upsert by form name)', () => {
     const client = fakeClient({
       listTemplates: async () => [],
       createTemplate: async () => {
-        throw new PepitaHttpError(400, 'POST /api/sites/acme/templates/email → 400 {"message":"invalid template name"}');
+        throw new PepitaHttpError(400, 'POST /api/v1/sites/acme/templates/email → 400 {"message":"invalid template name"}');
       }
     });
     await expect(
@@ -141,7 +141,7 @@ describe('write_email_template (upsert by form name)', () => {
     const client = fakeClient({
       listTemplates: async () => [],
       createTemplate: async () => {
-        throw new PepitaHttpError(409, 'POST /api/sites/acme/templates/email → 409 {"message":"already exists"}');
+        throw new PepitaHttpError(409, 'POST /api/v1/sites/acme/templates/email → 409 {"message":"already exists"}');
       }
     });
     await expect(

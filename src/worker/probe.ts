@@ -10,8 +10,8 @@
  *
  * Secret: STATUS_PROBE_SECRET, a secret dedicated to the status page so it
  * never needs INTERNAL_API_SECRET. ONE capability — the status page may ask for
- * health — verified at two endpoints (here and the app's /api/internal/health).
- * 401 on refusal, matching /api/internal/health (the INTERNAL_API_SECRET routes
+ * health — verified at two endpoints (here and the app's /api/v1/internal/health).
+ * 401 on refusal, matching /api/v1/internal/health (the INTERNAL_API_SECRET routes
  * answer 403; the family decides).
  *
  * THE COST, accepted deliberately: each status check runs the app's health
@@ -64,7 +64,7 @@ export async function handleProbe(request: Request, env: ProbeEnv): Promise<Resp
 async function checkBinding(env: ProbeEnv): Promise<'up' | 'down'> {
   if (!env.APP || !env.STATUS_PROBE_SECRET) return 'down';
   try {
-    const res = await env.APP.fetch(`${env.APP_API_BASE}/api/internal/health`, {
+    const res = await env.APP.fetch(`${env.APP_API_BASE}/api/v1/internal/health`, {
       headers: { 'x-status-probe-secret': env.STATUS_PROBE_SECRET },
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });

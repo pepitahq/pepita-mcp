@@ -4,8 +4,17 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-30
+
+### Added
+
+- **Sites before sign-in**, behind a switch that is off (`ANONYMOUS_SITES` in `wrangler.toml`). Someone without a pepita account can have one site built: `create_site` works without signing in and answers with a `site_key` and a claim link. The site is a temporary draft until it is claimed. It is not on its pepita.page address, its forms take no submissions, and it is deleted after seven days. The file, preview, undo, content-collection, naming and guide tools work on it with its `site_key`, and every answer ends with the claim link and the day it is deleted. Every other tool asks for sign-in.
+- **`claim_site`**: once signed in, move a site built before sign-in into your account, with its history and preview links.
+- **Who can call each tool:** every tool declares `securitySchemes`, at the top level and in `_meta`. A tool that needs an account, called without one, asks for sign-in the way the client understands: an HTTP 401 with `WWW-Authenticate` for most clients, and for ChatGPT a result carrying `_meta["mcp/www_authenticate"]`.
+
 ### Changed
 
+- The server calls pepita's API at `/api/v1/…`.
 - Shorter tool descriptions, so clients that limit the size of the tool list can show every tool. What the tools do is unchanged.
 
 ## [0.32.3] - 2026-12-30

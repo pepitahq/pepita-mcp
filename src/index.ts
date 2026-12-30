@@ -2,6 +2,7 @@ import { OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { statelessMcp } from './worker/stateless-mcp.js';
 import authHandler from './worker/auth-handler.js';
 import { onOAuthError, withUnauthenticatedLog } from './worker/unauthenticated.js';
+import { frontDoor } from './worker/front-door.js';
 
 /**
  * pepita remote MCP server (mcp.pepita.dev).
@@ -26,7 +27,9 @@ import { onOAuthError, withUnauthenticatedLog } from './worker/unauthenticated.j
  * named per-session need: a subscription, a server→client request, a
  * long-running task. There is none today.
  */
-export default withUnauthenticatedLog(new OAuthProvider({
+// A request with no token at all can be a person with no account yet, building
+// one site before sign-in (worker/front-door.ts). Everything else is the provider's.
+export default frontDoor(withUnauthenticatedLog(new OAuthProvider({
   apiHandlers: {
     // Stateless: a fresh server per request (worker/stateless-mcp.ts).
     '/mcp': statelessMcp()
@@ -41,4 +44,4 @@ export default withUnauthenticatedLog(new OAuthProvider({
   resourceMetadata: { resource: 'https://mcp.pepita.dev/mcp' },
   // The bare-request 401 is a handshake step, not a warning (unauthenticated.ts).
   onError: onOAuthError
-}));
+})), statelessMcp({ anonymous: true }));

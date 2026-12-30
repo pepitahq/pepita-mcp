@@ -81,7 +81,7 @@ export async function runGetFormExportUrl(
 ): Promise<{ url: string; expiresAt: number }> {
   const branch = resolveFormBranch(source);
   return client.json<{ url: string; expiresAt: number }>(
-    `/api/sites/${encodeURIComponent(slug)}/data/form/${encodeURIComponent(name)}/export-url`,
+    `/api/v1/sites/${encodeURIComponent(slug)}/data/form/${encodeURIComponent(name)}/export-url`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

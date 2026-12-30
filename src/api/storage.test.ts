@@ -35,7 +35,7 @@ describe('listStorageFiles', () => {
     };
     const { api, seen } = apiWith(() => json(body));
     await expect(api.listStorageFiles('my site')).resolves.toEqual(body);
-    expect(seen[0].url).toBe('https://app.test/api/sites/my%20site/storage');
+    expect(seen[0].url).toBe('https://app.test/api/v1/sites/my%20site/storage');
   });
 });
 
@@ -46,12 +46,12 @@ describe('createUploadRequest', () => {
       url: `https://app.test/upload/${'f'.repeat(32)}`,
       expiresAt: 1_700_000_000_000,
       target: 'storage',
-      apiBase: `https://app.test/api/upload-requests/${'f'.repeat(32)}`
+      apiBase: `https://app.test/api/v1/upload-requests/${'f'.repeat(32)}`
     };
     const { api, seen } = apiWith(() => json(ticket));
     const body = { target: 'storage' as const, ask: 'The price list', slots: [{ label: 'Price list', accept: ['pdf'] }] };
     await expect(api.createUploadRequest('acme', body)).resolves.toEqual(ticket);
-    expect(seen[0].url).toBe('https://app.test/api/sites/acme/upload-requests');
+    expect(seen[0].url).toBe('https://app.test/api/v1/sites/acme/upload-requests');
     expect(seen[0].init.method).toBe('POST');
     expect(JSON.parse(String(seen[0].init.body))).toEqual(body);
     // A form content-type would be refused by the cross-site guard before the route.
@@ -73,7 +73,7 @@ describe('deleteStorageFile', () => {
   it('DELETEs the file and accepts a bodiless 204', async () => {
     const { api, seen } = apiWith(() => new Response(null, { status: 204 }));
     await expect(api.deleteStorageFile('acme', 'a/1')).resolves.toBeUndefined();
-    expect(seen[0].url).toBe('https://app.test/api/sites/acme/storage/a%2F1');
+    expect(seen[0].url).toBe('https://app.test/api/v1/sites/acme/storage/a%2F1');
     expect(seen[0].init.method).toBe('DELETE');
   });
 

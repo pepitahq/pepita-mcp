@@ -64,7 +64,7 @@ export async function runReadEmailTemplate(client: PepitaApi, slug: string, form
 /**
  * Create, translating the two HTTP failures a model can actually act on into
  * instructions. The raw status stays in the message (it is real information),
- * but a bare `POST /api/sites/… → 400 {"message":…}` tells the model nothing
+ * but a bare `POST /api/v1/sites/… → 400 {"message":…}` tells the model nothing
  * about what to do next — the same reason the needs-sha and CAS-conflict paths
  * below are hand-written rather than passed through.
  */

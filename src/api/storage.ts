@@ -2,7 +2,7 @@ import type { UploadTarget } from '../platform/wire';
 
 /** The pepita API client: Storage and upload requests, on the wire. */
 
-/** One Storage file as `GET /api/sites/[slug]/storage` lists it. */
+/** One Storage file as `GET /api/v1/sites/[slug]/storage` lists it. */
 export interface StorageFileWire {
   id: string;
   /** The safe name, which is also the address's last segment. */
@@ -43,7 +43,7 @@ export interface UploadRequestTicket {
   /** Unix ms. */
   expiresAt: number;
   target: UploadTarget;
-  /** `{origin}/api/upload-requests/{id}`: the session-less routes the page, the
+  /** `{origin}/api/v1/upload-requests/{id}`: the session-less routes the page, the
    *  embed and a shell all upload through. */
   apiBase: string;
 }

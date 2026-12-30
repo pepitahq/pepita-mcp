@@ -32,7 +32,7 @@ const ticket = (target: 'storage' | 'videos'): UploadRequestTicket => ({
   url: `https://app.test/upload/${ID}`,
   expiresAt: 1_700_000_000_000,
   target,
-  apiBase: `https://app.test/api/upload-requests/${ID}`
+  apiBase: `https://app.test/api/v1/upload-requests/${ID}`
 });
 
 function linkClient(target: 'storage' | 'videos') {
@@ -100,7 +100,7 @@ describe('create_upload_link', () => {
     expect(r.structuredContent).toEqual({
       requestId: ID,
       url: `https://app.test/upload/${ID}`,
-      apiBase: `https://app.test/api/upload-requests/${ID}`,
+      apiBase: `https://app.test/api/v1/upload-requests/${ID}`,
       target: 'storage',
       expiresAt: 1_700_000_000_000
     });
@@ -110,7 +110,7 @@ describe('create_upload_link', () => {
   it('gives a Storage request the one shell command, after the link', async () => {
     const { r } = await createLink({}, 'storage');
     const t = text(r);
-    const base = `https://app.test/api/upload-requests/${ID}`;
+    const base = `https://app.test/api/v1/upload-requests/${ID}`;
     expect(t.indexOf('If you can run commands')).toBeGreaterThan(t.indexOf('/upload/'));
     expect(t).toContain(
       `curl -sS -X PUT --data-binary @FILE -H 'Content-Type: application/octet-stream' "${base}/files?name=FILE_NAME"`

@@ -25,7 +25,7 @@ describe('listFormCollections', () => {
     await expect(api.listFormCollections('my-site')).resolves.toEqual([
       { name: 'contact', count: 3, lastAt: 2, firstAt: 1 }
     ]);
-    expect(seen[0]).toBe('https://app.test/api/sites/my-site/data/form');
+    expect(seen[0]).toBe('https://app.test/api/v1/sites/my-site/data/form');
   });
 });
 
@@ -35,14 +35,14 @@ describe('getFormRecords', () => {
     // rows come together and callers filter locally with filterByBranch.
     const { api, seen } = apiWith(() => ({ fields: ['email'], records: [] }));
     await api.getFormRecords('my-site', 'contact');
-    expect(seen[0]).toBe('https://app.test/api/sites/my-site/data/form/contact');
+    expect(seen[0]).toBe('https://app.test/api/v1/sites/my-site/data/form/contact');
     expect(seen[0]).not.toContain('?');
   });
 
   it('encodes a slug and a form name that need it', async () => {
     const { api, seen } = apiWith(() => ({ fields: [], records: [] }));
     await api.getFormRecords('my site', 'a/b');
-    expect(seen[0]).toContain('/api/sites/my%20site/data/form/a%2Fb');
+    expect(seen[0]).toContain('/api/v1/sites/my%20site/data/form/a%2Fb');
   });
 
   it('returns fields and every source\'s records together', async () => {
