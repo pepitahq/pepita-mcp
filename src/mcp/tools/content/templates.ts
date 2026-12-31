@@ -97,7 +97,8 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         html: z.string().describe('the complete template document for ONE item'),
         layout: LAYOUT_ARG
       },
-      annotations: { title: 'Write content template', readOnlyHint: false, destructiveHint: true, openWorldHint: false }
+      // A new template or layout is saved at once, so public pages can change.
+      annotations: { title: 'Write content template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async (args) => {
       try {

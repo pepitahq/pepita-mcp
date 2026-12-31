@@ -315,6 +315,7 @@ describe('directory-facing annotations', () => {
       'unpublish_content_record',
       'update_content_record',
       'update_preview',
+      'write_content_template',
       'write_email_template'
     ]);
   });

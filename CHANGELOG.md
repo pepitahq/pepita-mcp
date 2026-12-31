@@ -4,6 +4,12 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.7] - 2026-12-31
+
+### Changed
+
+- **`write_content_template` is marked open-world**, because a new template or layout is saved at once and can change public pages.
+
 ## [0.33.6] - 2026-12-31
 
 ### Changed

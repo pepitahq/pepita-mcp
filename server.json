@@ -8,7 +8,7 @@
     "url": "https://github.com/pepitahq/pepita-mcp",
     "source": "github"
   },
-  "version": "0.33.6",
+  "version": "0.33.7",
   "remotes": [
     {
       "type": "streamable-http",
