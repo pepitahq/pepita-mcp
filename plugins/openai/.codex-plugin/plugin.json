@@ -1,6 +1,6 @@
 {
   "name": "pepita",
-  "version": "0.33.3",
+  "version": "0.33.4",
   "description": "Build, edit, preview and publish websites hosted on pepita.",
   "author": {
     "name": "Pepita",
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Pepita",
     "shortDescription": "Build and manage pepita sites",
-    "longDescription": "Build, edit, preview and publish websites hosted on pepita, straight from the conversation. Create a site, write its pages, share a preview link, then publish it to its pepita.page address or a custom domain. The same connection manages what pepita runs for the site: form submissions and confirmation emails, content collections such as a blog or a menu, video, file storage and preview links. You can start without an account: pepita builds one draft site you can preview, and it is deleted after seven days unless you sign in and claim it. Once you sign in, pepita only reaches the sites of your account. Changes to your pages stay unpublished until you publish them.",
+    "longDescription": "Build, edit, preview and publish websites hosted on pepita, straight from the conversation. Create a site, write its pages, share a preview link, then publish it to its pepita.page address or a custom domain. The same connection manages what pepita runs for the site: form submissions and confirmation emails, content collections such as a blog or a menu, video, file storage and preview links. You can start without an account: pepita builds one draft site you can preview, and it is deleted after three days unless you sign in and claim it. Once you sign in, pepita only reaches the sites of your account. Changes to your pages stay unpublished until you publish them.",
     "developerName": "Pepita",
     "category": "Productivity",
     "capabilities": [

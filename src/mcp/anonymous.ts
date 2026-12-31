@@ -112,7 +112,7 @@ type RegisterAll = (server: McpServer, client: PepitaApi) => void;
 
 /** The day a site is deleted, or how long it has, when the answer didn't say. */
 function deletedOn(expiresAt: number | undefined): string {
-  if (!expiresAt) return 'seven days after it was made';
+  if (!expiresAt) return 'three days after it was made';
   return `on ${new Date(expiresAt * 1000).toISOString().slice(0, 10)}`;
 }
 

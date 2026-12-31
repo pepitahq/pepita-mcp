@@ -127,7 +127,7 @@ The full tool reference, with examples, is at [pepita.dev/developers](https://pe
 
 ### Before signing in
 
-Someone without a pepita account can have one site built. `create_site` answers with a `site_key` that holds the site, and a claim link. The model passes the key on every call about the site, and every answer ends with the claim link and the day the site is deleted. Until it's claimed, the site is a temporary draft: it isn't on its pepita.page address, its preview link carries a bar saying so, its forms take no submissions, and it's deleted after seven days.
+Someone without a pepita account can have one site built. `create_site` answers with a `site_key` that holds the site, and a claim link. The model passes the key on every call about the site, and every answer ends with the claim link and the day the site is deleted. Until it's claimed, the site is a temporary draft: it isn't on its pepita.page address, its preview link carries a bar saying so, its forms take no submissions, and it's deleted after three days.
 
 The tools marked `noauth` in their `securitySchemes` work this way. Every other tool asks for sign-in. Once signed in, the person opens the claim link or the model calls `claim_site`, and the site moves into their account with its history.
 

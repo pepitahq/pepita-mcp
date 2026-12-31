@@ -76,7 +76,7 @@ Analytics and custom domains are managed by the owner in the pepita editor, not 
 Someone without a pepita account can have one site built. `create_site` works without signing in and answers with a site_key and a claim link.
 
 - Pass the key as site_key, with the slug, on every call about that site. Treat it like a password: it goes only into tool calls and the claim link, so never write it out in a reply.
-- Give the claim link in every reply about the site. The site is a temporary draft: it is not on its pepita.page address, its forms take no submissions, and it is deleted after seven days unless claimed.
+- Give the claim link in every reply about the site. The site is a temporary draft: it is not on its pepita.page address, its forms take no submissions, and it is deleted after three days unless claimed.
 - Show it with `create_preview`, not an editor or pepita.page link.
 - Publishing, forms, emails, videos and storage need an account. When the person wants one of those, ask them to sign in, then call `claim_site` with the key and continue with the slug it answers with, without site_key.
 

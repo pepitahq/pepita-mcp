@@ -4,6 +4,12 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.4] - 2026-12-31
+
+### Changed
+
+- **A site built before sign-in is deleted after three days** unless it is claimed, down from seven. Sites made before the change keep their seven days.
+
 ## [0.33.3] - 2026-12-31
 
 ### Fixed

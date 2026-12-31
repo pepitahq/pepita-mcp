@@ -110,7 +110,7 @@ describe('before sign-in', () => {
     expect(r.isError).toBeFalsy();
     expect(text(r)).toContain('https://acme-1234--draft.pepita.page');
     expect(text(r)).toMatch(FOOTER);
-    expect(text(r)).toContain('seven days after it was made');
+    expect(text(r)).toContain('three days after it was made');
   });
 
   it('asks for sign-in when the key is missing, on every tool about a site', async () => {

@@ -10,7 +10,7 @@ In Claude Code:
 /plugin install pepita --marketplace pepitahq/pepita-mcp
 ```
 
-You can ask for a first draft site right away, without an account. It is deleted after seven days unless you claim it. To publish it, or to work on your own sites, run `/mcp`, choose pepita and sign in.
+You can ask for a first draft site right away, without an account. It is deleted after three days unless you claim it. To publish it, or to work on your own sites, run `/mcp`, choose pepita and sign in.
 
 ## Try it
 
