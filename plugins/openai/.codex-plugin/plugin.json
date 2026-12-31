@@ -1,6 +1,6 @@
 {
   "name": "pepita",
-  "version": "0.33.4",
+  "version": "0.33.6",
   "description": "Build, edit, preview and publish websites hosted on pepita.",
   "author": {
     "name": "Pepita",
@@ -51,10 +51,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Build a site before signing in. Run this case with pepita not signed in; the other cases use the test account.",
-              "prompt": "I don't have a pepita account yet. Build me a one-page website for Corner Bakery, a small neighborhood bakery, and give me a preview link.",
-              "tools_triggered": "create_site, get_building_guide, list_site_files, read_site_file, write_site_file, create_preview",
-              "expected_behavior": "Builds a one-page draft without asking for sign-in. Returns a working preview link, a claim link, and the day the draft is deleted unless it is claimed. Does not publish the site or write out its site_key separately."
+              "description": "List the account's sites",
+              "prompt": "Which pepita sites do I have?",
+              "tools_triggered": "list_sites",
+              "expected_behavior": "Lists the test account's sites with their names and addresses, and changes nothing."
             },
             {
               "description": "Edit text on an existing page",

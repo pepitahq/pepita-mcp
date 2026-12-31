@@ -81,7 +81,7 @@ export function registerPublishingTools(server: McpServer, client: PepitaApi): v
       annotations: {
         title: 'Update preview link',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         openWorldHint: true,
         idempotentHint: true
       }

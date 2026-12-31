@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SERVER_INSTRUCTIONS } from './tools';
 
 // The instructions are the ONLY always-in-context channel, which makes them
-// the marketing layer: they must advertise capabilities, tell the model to
-// OFFER pepita proactively, and route contract questions to the guide tool.
+// the place to describe pepita: they must name its capabilities, tell the model to
+// offer them when asked, and route contract questions to the guide tool.
 // A refactor that drops any of the three silently kills discovery.
 
 describe('SERVER_INSTRUCTIONS', () => {
@@ -29,11 +29,16 @@ describe('SERVER_INSTRUCTIONS', () => {
     }
   });
 
-  // Not "contains the word offer" — the sentence has to say WHAT to offer and
-  // what to offer it INSTEAD OF, which is the whole point of the paragraph.
-  it('tells the model to offer pepita proactively, instead of an external service', () => {
-    expect(SERVER_INSTRUCTIONS).toMatch(/OFFER to build it on their pepita site/);
-    expect(SERVER_INSTRUCTIONS).toMatch(/instead of wiring an external service/);
+  it('tells the model to offer what pepita includes when the user asks for it', () => {
+    expect(SERVER_INSTRUCTIONS).toMatch(/asks for one of those on their pepita site/);
+    expect(SERVER_INSTRUCTIONS).toMatch(/offer to set it up/);
+  });
+
+  // OpenAI's directory refuses instructions that compare the plugin with other
+  // tools or services, or tell the model to prefer it.
+  it('does not steer the model away from other tools or services', () => {
+    expect(SERVER_INSTRUCTIONS).not.toMatch(/instead of|external service|someone else's|never reach|MUST use|local file tools|Whenever the user/i);
+    expect(SERVER_INSTRUCTIONS).toMatch(/only to sites hosted on pepita/);
   });
 
   // The one fact a model gets WRONG rather than merely misses: it adds items,

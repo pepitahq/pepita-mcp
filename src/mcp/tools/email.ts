@@ -91,7 +91,7 @@ export function registerEmailTools(server: McpServer, client: PepitaApi): void {
         "Make a template's working copy the email people receive. Safe to call when nothing is pending. " +
         'Docs: https://pepita.dev/developers/#save_email_template',
       inputSchema: { slug: z.string(), form_name: z.string() },
-      annotations: { title: 'Save email template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+      annotations: { title: 'Save email template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, form_name }) => {
       try {

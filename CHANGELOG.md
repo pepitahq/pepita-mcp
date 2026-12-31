@@ -4,6 +4,19 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.6] - 2026-12-31
+
+### Changed
+
+- **The server instructions and the plugin skills describe only pepita.** They no longer mention other tools or services, or tell the assistant which to use, and they say they apply only to sites hosted on pepita.
+- **`update_preview`, `save_email_template` and `save_content_template` are marked destructive**, because each replaces the version people get. A client may ask before calling them.
+
+## [0.33.5] - 2026-12-31
+
+### Changed
+
+- **OpenAI plugin:** the first review test case lists the account's sites again, instead of building a site before sign-in. The plugin itself works as before.
+
 ## [0.33.4] - 2026-12-31
 
 ### Changed

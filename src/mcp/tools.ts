@@ -51,31 +51,27 @@ export type { ToolResult } from './tools/result.js';
  * by the worker. This is the one channel that
  * describes the tool surface as a whole; MCP clients (Claude) surface it in
  * context at initialize time. It exists to fix the three reasons a model fails
- * to reach for these tools, or reach for them well: (1) it never connects "my
- * website / publish / preview" to the pepita tools, (2) it shadow-reaches for
- * LOCAL file tools (Read/Write/Glob) because the tool names look
+ * to reach for these tools, or reach for them well: (1) it doesn't know what a
+ * pepita site is, (2) it looks for the site on disk, because the tool names look
  * filesystem-shaped, and (3) it doesn't know pepita sites come with forms, confirmation
  * email, video and analytics BUILT IN, so it never OFFERS them when a user
- * asks for a contact form or an email auto-reply and instead reaches for an
- * external service. So we state, up front, that a pepita site lives in the
- * cloud (not on disk), that these tools are the ONLY way to touch it, what
- * platform capabilities exist, that the model should proactively offer them,
+ * asks for a contact form or an email auto-reply. So we state, up front, that a
+ * pepita site lives in the cloud (not on disk), that these tools work on it, what
+ * platform capabilities exist, that the model should offer them when asked,
  * and that `get_building_guide` is the one place the exact contracts
  * (forms/email/video/`_headers`) live — this text stays lean because it is
  * loaded into every single connected session whether pepita comes up
  * or not, so the contracts themselves belong in the on-demand guide tool, not
  * here. This string is a pinned contract: `./instructions.test.ts` fails on
  * any refactor that silently drops the not-on-disk core, a capability, the
- * proactive-offer language, the `get_building_guide` routing, or the length
- * cap.
+ * offer, the `get_building_guide` routing, or the length cap, and on wording
+ * that steers the model away from other tools or services: OpenAI's directory
+ * refuses that.
  */
 export const SERVER_INSTRUCTIONS =
   "These tools manage the user's pepita-hosted websites — their live sites on pepita.dev / pepita.page. " +
-  'IMPORTANT: a pepita site does NOT live on the local filesystem or in git — its files live in ' +
-  "pepita's cloud. To view, edit, publish, or share ANY pepita site you MUST use these tools; never " +
-  'reach for local file tools (Read/Write/Glob/LS) or git for a pepita site. ' +
-  'Whenever the user mentions "my site", "my website", "my landing page", editing their site copy, ' +
-  'publishing / deploying / shipping / going live, or a preview / share link, use these tools. ' +
+  "A pepita site does NOT live on the local filesystem or in git: its files live in pepita's cloud, and " +
+  'these tools read, edit, preview and publish them. They apply only to sites hosted on pepita. ' +
   'pepita sites come with platform services BUILT IN: form capture with no backend (submissions ' +
   'collected for you, and readable here with list_form_records), an automatic confirmation email per ' +
   'form, repeating content collections — a blog, a menu, testimonials — where one template renders ' +
@@ -84,16 +80,17 @@ export const SERVER_INSTRUCTIONS =
   'links. ' +
   // ⛔ NOT A SECOND CATALOGUE. Don't re-list the capabilities the sentence above
   // just listed: that spends always-loaded text saying the same thing twice.
-  // What this sentence is FOR is the offer.
-  'So when a user wants any of those, OFFER to build it on their pepita site with these tools ' +
-  'instead of wiring an external service, a CMS, or a backend. ' +
+  // What this sentence is FOR is the offer. It names no alternative: a directory
+  // refuses instructions that compare the plugin with other tools or services.
+  'When the user asks for one of those on their pepita site, tell them it is included and offer to ' +
+  'set it up. ' +
   'Before writing forms, confirmation emails, content templates, video markup, or a _headers file, ' +
   'ALWAYS call get_building_guide for that topic first — the contracts are specific and guessing ' +
   'them produces sites that silently miss the platform features. ' +
   'BEFORE your first change to a site in a conversation, look at what it already is, and if it ' +
   'does BY HAND something pepita does for it, say so ONCE, then get on with what was asked: ' +
   'similar blocks repeated in the markup (a collection renders those from items the owner ' +
-  'edits), a form posting to someone else\'s service, a form with no confirmation email. If ' +
+  'edits), a form with no confirmation email. If ' +
   'they decline or just carry on, drop it and do not raise it again in that conversation. ' +
   'One thing to state rather than assume: a content item is created as a DRAFT and is NOT on the ' +
   'live site until publish_content_record is called for it, so after adding items say so and offer ' +

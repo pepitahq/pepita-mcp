@@ -1,7 +1,7 @@
 {
   "name": "pepita",
   "displayName": "Pepita",
-  "version": "0.33.4",
+  "version": "0.33.6",
   "description": "Build, edit, preview and publish websites hosted on pepita.",
   "author": { "name": "Pepita", "email": "contact@pepita.dev", "url": "https://pepita.dev/" },
   "homepage": "https://pepita.dev/developers/",

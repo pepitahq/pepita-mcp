@@ -326,6 +326,13 @@ describe('directory-facing annotations', () => {
     }
   });
 
+  it('replacing what a preview link, an email or a collection shows IS destructive', () => {
+    // Each overwrites the version people get, and no tool brings the old one back.
+    for (const n of ['update_preview', 'save_email_template', 'save_content_template']) {
+      expect(configs.get(n)?.annotations?.destructiveHint, n).toBe(true);
+    }
+  });
+
   it('publishing and unpublishing an item are NOT destructive', () => {
     // Both are reversible with the opposite tool, and nothing is deleted either
     // way — the record is untouched, only who can see it changes.

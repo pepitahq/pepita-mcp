@@ -5,7 +5,7 @@ description: Use when the user wants to build, inspect, edit, preview, or publis
 
 # Working with pepita
 
-Use the connected pepita MCP tools for every pepita-hosted site. Pepita sites live in pepita's cloud, not in the local filesystem or a Git checkout. Do not use local file tools or Git to inspect or change a hosted site.
+Use the connected pepita MCP tools for every pepita-hosted site. Pepita sites live in pepita's cloud, not in the local filesystem or a Git checkout. This skill applies only to sites hosted on pepita.
 
 A pepita site is plain HTML, CSS, JavaScript and images. There is no build step and no server code to deploy.
 
@@ -67,7 +67,7 @@ New items are drafts. Say so, and offer to put them live with `publish_content_r
 
 ## Offer what pepita includes
 
-Pepita includes form capture, confirmation emails, content collections, video streaming, file storage, analytics, custom domains and preview links. Offer these instead of an outside service or a backend. If the site does one of them by hand, mention it once and then continue with the request.
+Pepita includes form capture, confirmation emails, content collections, video streaming, file storage, analytics, custom domains and preview links. When the user asks for one of these on their pepita site, say it is included and offer to set it up. If the site does one of them by hand, mention it once and then continue with the request.
 
 Analytics and custom domains are managed by the owner in the pepita editor, not through these tools.
 
@@ -84,4 +84,4 @@ Someone without a pepita account can have one site built. `create_site` works wi
 
 The connection uses OAuth. The user signs in to their pepita account and approves access when prompted. Never ask them to paste tokens or credentials into chat. If a tool reports a limit or a missing permission, repeat its message and do not work around it.
 
-If no pepita tools are available, the connection is not set up yet. Tell the user to connect pepita in their plugin or connector settings. Do not tell them to use the pepita editor instead.
+If no pepita tools are available, the connection is not set up yet. Tell the user to connect pepita in their plugin or connector settings.

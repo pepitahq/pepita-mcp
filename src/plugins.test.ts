@@ -1,6 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ANONYMOUS_TOOLS } from './mcp/anonymous';
 import { SERVER_VERSION } from './mcp/version';
 
 const url = (f: string) => new URL(`../${f}`, import.meta.url);
@@ -65,7 +64,7 @@ describe('the plugins', () => {
     expect(negative).toHaveLength(3);
   });
 
-  it('names only tools the server has in its OpenAI review cases, one of them before sign-in', () => {
+  it('names only tools the server has in its OpenAI review cases', () => {
     const { positive } = json('plugins/openai/.codex-plugin/plugin.json').extensions['com.openai'].review.test_cases;
     const cases: string[][] = positive.map((c: { tools_triggered: string }) => c.tools_triggered.split(', '));
     const tools = readdirSync(url('src/mcp/tools/'), { recursive: true, encoding: 'utf8' })
@@ -73,7 +72,6 @@ describe('the plugins', () => {
       .map((f) => readFileSync(url(`src/mcp/tools/${f}`), 'utf8'))
       .join('\n');
     for (const tool of cases.flat()) expect(tools.includes(`'${tool}'`), tool).toBe(true);
-    expect(cases.some((c) => c.includes('create_site') && c.every((t) => ANONYMOUS_TOOLS.has(t)))).toBe(true);
   });
 
   it('names only tools the server has in its skills', () => {

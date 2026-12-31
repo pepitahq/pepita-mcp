@@ -171,7 +171,7 @@ export function registerContentTemplateTools(server: McpServer, client: PepitaAp
         'together. This does NOT publish the site. ' +
         'Docs: https://pepita.dev/developers/#save_content_template',
       inputSchema: { slug: z.string(), name: z.string(), layout: LAYOUT_ARG },
-      annotations: { title: 'Save content template', readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+      annotations: { title: 'Save content template', readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     async ({ slug, name, layout }) => {
       try {

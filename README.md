@@ -78,7 +78,7 @@ Tools marked *read-only* change nothing. Tools marked *destructive* overwrite or
 | `publish_site` | Publish to live | destructive |
 | `create_preview` | Create preview link | |
 | `list_previews` | List previews | read-only |
-| `update_preview` | Update preview link | |
+| `update_preview` | Update preview link | destructive |
 | `delete_preview` | Delete preview link | destructive |
 | `list_undo_history` | List undo history | read-only |
 | `undo_step` | Undo a step | |
@@ -91,7 +91,7 @@ Tools marked *read-only* change nothing. Tools marked *destructive* overwrite or
 | `list_email_templates` | List email templates | read-only |
 | `read_email_template` | Read email template | read-only |
 | `write_email_template` | Write email template | destructive |
-| `save_email_template` | Save email template | |
+| `save_email_template` | Save email template | destructive |
 | `delete_email_template` | Delete email template | destructive |
 | `list_email_template_images` | List email template images | read-only |
 | `delete_email_template_image` | Delete email template image | destructive |
@@ -99,7 +99,7 @@ Tools marked *read-only* change nothing. Tools marked *destructive* overwrite or
 | `list_content_templates` | List content collections | read-only |
 | `read_content_template` | Read content template | read-only |
 | `write_content_template` | Write content template | destructive |
-| `save_content_template` | Save content template | |
+| `save_content_template` | Save content template | destructive |
 | `delete_content_template` | Delete content template | destructive |
 | `read_content_file` | Read a collection file | read-only |
 | `write_content_file` | Write a collection file | destructive |
