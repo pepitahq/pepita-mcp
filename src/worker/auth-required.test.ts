@@ -33,6 +33,26 @@ describe('signInLine', () => {
   });
 });
 
+describe('a missing site_key', () => {
+  const missing = { jsonrpc: '2.0', id: 1, result: authRequired('get_site_status', true) } as JSONRPCMessage;
+
+  it('asks for sign-in first, then says how to reach a site built before it', () => {
+    const line = signInLine('claude-code/2', 'get_site_status', true);
+    expect(line).toMatch(/^get_site_status needs the person to sign in/);
+    expect(line).toMatch(/again with the site_key create_site answered with/);
+    expect(line).not.toMatch(/claim_site/);
+  });
+
+  it('starts sign-in in every client, with that line', () => {
+    const most = signInAnswer([missing], 'claude-code/2', META);
+    expect(most).toMatchObject({ kind: 'challenge', body: [{ error: { message: signInLine('claude-code/2', 'get_site_status', true) } }] });
+    const chatGpt = signInAnswer([missing], 'openai-mcp/1.0.0', META);
+    const line = signInLine('openai-mcp/1.0.0', 'get_site_status', true);
+    expect(chatGpt).toMatchObject({ kind: 'results', responses: [{ result: { content: [{ text: line }] } }] });
+    expect(JSON.stringify(chatGpt)).not.toContain('pepita/');
+  });
+});
+
 describe('signInAnswer', () => {
   it('does nothing when no tool asked', () => {
     expect(signInAnswer([plain(1)], 'claude-code/2', META)).toEqual({ kind: 'none' });

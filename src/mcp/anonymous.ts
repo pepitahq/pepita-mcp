@@ -16,7 +16,7 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { SIGN_IN_REQUIRED, claimLink, type AnonymousSeen, type PepitaApi } from '../platform';
-import { failed, fail, ok, type ToolResult } from './tools/result.js';
+import { failed, ok, type ToolResult } from './tools/result.js';
 
 /** The tools that work before sign-in. */
 export const ANONYMOUS_TOOLS: ReadonlySet<string> = new Set([
@@ -75,11 +75,14 @@ export const SITE_KEY_ARG = z
 /** The `_meta` key a tool's answer carries when it needs a signed-in account. */
 export const AUTH_REQUIRED_META = 'pepita/auth_required';
 
-export function authRequired(tool: string): ToolResult {
+/** Beside it, when a `site_key` would have done as well as an account. */
+export const MISSING_SITE_KEY_META = 'pepita/missing_site_key';
+
+export function authRequired(tool: string, missingSiteKey = false): ToolResult {
   return {
     content: [{ type: 'text', text: `${tool} needs a signed-in pepita account.` }],
     isError: true,
-    _meta: { [AUTH_REQUIRED_META]: tool }
+    _meta: { [AUTH_REQUIRED_META]: tool, ...(missingSiteKey ? { [MISSING_SITE_KEY_META]: true } : {}) }
   };
 }
 
@@ -88,6 +91,11 @@ export function authRequiredTool(result: unknown): string | null {
   const meta = (result as { _meta?: Record<string, unknown> } | null)?._meta;
   const tool = meta?.[AUTH_REQUIRED_META];
   return typeof tool === 'string' ? tool : null;
+}
+
+/** Whether an answer that asks for sign-in could have had a `site_key` instead. */
+export function missingSiteKey(result: unknown): boolean {
+  return (result as { _meta?: Record<string, unknown> } | null)?._meta?.[MISSING_SITE_KEY_META] === true;
 }
 
 /** What the anonymous handlers need from the worker. */
@@ -165,12 +173,9 @@ function anonymousHandler(name: string, caller: AnonymousCaller, registerAll: Re
   if (name === 'create_site') return (args) => createAnonymously(args.name, caller);
   return async (args, extra) => {
     const key = typeof args.site_key === 'string' ? args.site_key.trim() : '';
-    if (!KEYLESS.has(name) && !key) {
-      return fail(
-        `${name}: pass the site_key create_site answered with. Before sign-in, a site is reached ` +
-          'only by its key. If there is no site yet, call create_site.'
-      );
-    }
+    // Most often someone with an account whose sign-in ran out, so ask for
+    // sign-in; the line also says what to do about a site built without one.
+    if (!KEYLESS.has(name) && !key) return authRequired(name, true);
     const { client, seen } = caller.clientFor(key || undefined);
     const result = await handlersFor(registerAll, client).get(name)!(args, extra);
     if (seen.code === 'anonymous_disabled' || seen.code === SIGN_IN_REQUIRED) return authRequired(name);

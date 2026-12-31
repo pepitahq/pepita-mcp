@@ -4,6 +4,12 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.2] - 2026-12-31
+
+### Fixed
+
+- **A lost sign-in asks for sign-in again.** With no sign-in and no `site_key`, a tool about a site asked for the key, which someone with an account doesn't have. It now starts sign-in, and still says how to reach a site built before signing in.
+
 ## [0.33.1] - 2026-12-31
 
 ### Added

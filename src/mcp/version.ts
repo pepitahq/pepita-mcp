@@ -5,4 +5,4 @@
  * between copies. The only other copy is `server.json`, which the MCP registry
  * reads and cannot import: keep the two in step.
  */
-export const SERVER_VERSION = '0.33.1';
+export const SERVER_VERSION = '0.33.2';

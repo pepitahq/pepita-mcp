@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { PepitaHttpError, type AnonymousSeen, type PepitaApi } from '../platform';
 import { registerTools, type ToolResult } from './tools';
-import { ANONYMOUS_TOOLS, AUTH_REQUIRED_META, authRequiredTool, type AnonymousCaller } from './anonymous';
+import { ANONYMOUS_TOOLS, AUTH_REQUIRED_META, authRequiredTool, missingSiteKey, type AnonymousCaller } from './anonymous';
 
 type Handler = (args: Record<string, unknown>, extra?: unknown) => Promise<ToolResult>;
 type Config = { inputSchema?: Record<string, unknown>; _meta?: { securitySchemes?: Array<{ type: string }> } };
@@ -113,10 +113,17 @@ describe('before sign-in', () => {
     expect(text(r)).toContain('seven days after it was made');
   });
 
-  it('asks for the key when it is missing', async () => {
-    const r = await registered(anyClient(), caller(anyClient())).get('write_site_file')!.handler({ slug: 'acme-1234', path: 'a.html', content: 'x' });
-    expect(r.isError).toBe(true);
-    expect(text(r)).toMatch(/pass the site_key create_site answered with/);
+  it('asks for sign-in when the key is missing, on every tool about a site', async () => {
+    const tools = registered(anyClient(), caller(anyClient()));
+    for (const name of ANONYMOUS_TOOLS) {
+      if (name === 'create_site' || name === 'get_building_guide') continue;
+      for (const site_key of [undefined, ' ']) {
+        const r = await tools.get(name)!.handler({ slug: 'acme-1234', site_key });
+        expect(authRequiredTool(r), name).toBe(name);
+        expect(missingSiteKey(r), name).toBe(true);
+      }
+    }
+    expect(missingSiteKey(await tools.get('publish_site')!.handler({ slug: 'acme-1234' }))).toBe(false);
   });
 
   it('says only the app’s words for a claimed or expired site', async () => {

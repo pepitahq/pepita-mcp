@@ -15,7 +15,7 @@
  * command-line clients, the command to run.
  */
 import { isJSONRPCResultResponse, type JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
-import { authRequiredTool } from '../mcp/anonymous.js';
+import { authRequiredTool, missingSiteKey } from '../mcp/anonymous.js';
 
 /** The protected-resource metadata for `/mcp`, on the worker's own origin. */
 export function resourceMetadataUrl(requestUrl: string): string {
@@ -32,14 +32,22 @@ export function isChatGpt(userAgent: string | null): boolean {
   return /openai-mcp/i.test(userAgent ?? '');
 }
 
-/** What the model reads, worded for the client that will show it. */
-export function signInLine(userAgent: string | null, tool: string): string {
+/** What the model reads, worded for the client that will show it. `missingKey`:
+ *  the tool also works before sign-in, for a site whose key it was not given. */
+export function signInLine(userAgent: string | null, tool: string, missingKey = false): string {
   const ua = userAgent ?? '';
   const how = /claude-code/i.test(ua)
     ? 'Ask them to run /mcp, choose pepita and sign in, then try again.'
     : /codex/i.test(ua)
       ? 'Ask them to run `codex mcp login pepita`, then try again.'
       : 'Their app now offers to connect pepita: ask them to sign in there, then try again.';
+  if (missingKey) {
+    return (
+      `${tool} needs the person to sign in to pepita first. ${how} ` +
+      'Only if you built this site for them before they signed in: call this again with the ' +
+      'site_key create_site answered with instead. If they have no account and no site yet, call create_site.'
+    );
+  }
   return (
     `${tool} needs the person to sign in to pepita first. ${how} ` +
     'If you built a site for them before they signed in, call claim_site with its site_key once they have.'
@@ -58,7 +66,7 @@ export function signInAnswer(responses: JSONRPCMessage[], userAgent: string | nu
   const asking = responses.flatMap((m) => {
     if (!isJSONRPCResultResponse(m)) return [];
     const tool = authRequiredTool(m.result);
-    return tool ? [{ id: m.id, tool }] : [];
+    return tool ? [{ id: m.id, tool, missingKey: missingSiteKey(m.result) }] : [];
   });
   if (asking.length === 0) return { kind: 'none' };
 
@@ -69,7 +77,7 @@ export function signInAnswer(responses: JSONRPCMessage[], userAgent: string | nu
         if (!isJSONRPCResultResponse(m)) return m;
         const tool = authRequiredTool(m.result);
         if (!tool) return m;
-        const line = signInLine(userAgent, tool);
+        const line = signInLine(userAgent, tool, missingSiteKey(m.result));
         return {
           ...m,
           result: {
@@ -82,14 +90,14 @@ export function signInAnswer(responses: JSONRPCMessage[], userAgent: string | nu
     };
   }
 
-  const line = signInLine(userAgent, asking[0].tool);
+  const line = signInLine(userAgent, asking[0].tool, asking[0].missingKey);
   return {
     kind: 'challenge',
     header: challenge(metadataUrl, line),
-    body: asking.map(({ id, tool }) => ({
+    body: asking.map(({ id, tool, missingKey }) => ({
       jsonrpc: '2.0',
       id,
-      error: { code: -32001, message: signInLine(userAgent, tool) }
+      error: { code: -32001, message: signInLine(userAgent, tool, missingKey) }
     })) as JSONRPCMessage[]
   };
 }
