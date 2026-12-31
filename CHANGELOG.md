@@ -4,6 +4,10 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- **Sites before sign-in are on** (`ANONYMOUS_SITES = "on"` in `wrangler.toml`). A request to `/mcp` with no token now reaches the tools that work without an account, instead of the sign-in 401. A tool that needs an account still asks for sign-in.
+
 ## [0.33.0] - 2026-12-30
 
 ### Added
