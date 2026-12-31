@@ -4,6 +4,12 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.3] - 2026-12-31
+
+### Fixed
+
+- **Codex and the ChatGPT desktop app lost every tool for someone who had signed in before.** Before using a saved sign-in they send `GET /mcp` with no token, to learn how sign-in works. Since sites before sign-in went on, that answered with a stream that never ends, so they gave up after 30 seconds. Someone who had never signed in could wait 5 seconds longer. Without a token it now answers 405 at once.
+
 ## [0.33.2] - 2026-12-31
 
 ### Fixed

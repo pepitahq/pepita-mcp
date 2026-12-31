@@ -69,7 +69,16 @@ export function statelessMcp(opts: StatelessMcpOptions = {}) {
       // a 405 teaches clients there is no such channel, and a future
       // list_changed notification needs exactly this channel and this habit.
       // Nothing is written on it yet beyond keepalives.
-      if (request.method === 'GET') return sseKeepalive(keepaliveMs);
+      //
+      // With no token it is a 405, never the stream. Before using a saved
+      // sign-in, Codex sends this GET to learn how sign-in works, waits for a
+      // stream that never ends, and drops the server after 30 seconds. Not a 401 either: a client that
+      // opens the channel after `initialize` would start sign-in, in a
+      // conversation that needs none.
+      if (request.method === 'GET') {
+        if (opts.anonymous) return new Response(null, { status: 405, headers: { ...CORS, Allow: 'POST, DELETE, OPTIONS' } });
+        return sseKeepalive(keepaliveMs);
+      }
       // A client's session-termination courtesy. Nothing to terminate.
       if (request.method === 'DELETE') return new Response(null, { status: 200, headers: CORS });
       if (request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });

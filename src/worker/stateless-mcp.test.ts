@@ -29,6 +29,14 @@ describe('non-POST surface', () => {
     await reader.cancel();
   });
 
+  it('GET with no token answers 405 at once, so a client that checks sign-in does not wait on a stream', async () => {
+    const res = await statelessMcp({ anonymous: true }).fetch(new Request('https://mcp.pepita.dev/mcp'), {}, {});
+    expect(res.status).toBe(405);
+    expect(res.headers.get('Allow')).toBe('POST, DELETE, OPTIONS');
+    expect(res.headers.has('WWW-Authenticate')).toBe(false);
+    expect(await res.text()).toBe('');
+  });
+
   it('GET keeps the stream alive with periodic comments', async () => {
     const res = await call('GET', { keepaliveMs: 5 });
     const reader = res.body!.getReader();
