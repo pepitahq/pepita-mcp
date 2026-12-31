@@ -4,7 +4,15 @@ All notable changes to the pepita MCP server. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.33.1] - 2026-12-31
+
+### Added
+
+- **Plugins:** the `pepita-setup` skill can build a first draft site for someone without a pepita account. Before, it started with a tool that asks for sign-in.
+
 ### Changed
+
+- **OpenAI plugin:** sign-in is declared as `mixed`, so the tools that work without an account can be used before signing in. The listing text and review test cases cover it.
 
 - **Sites before sign-in are on** (`ANONYMOUS_SITES = "on"` in `wrangler.toml`). A request to `/mcp` with no token now reaches the tools that work without an account, instead of the sign-in 401. A tool that needs an account still asks for sign-in.
 

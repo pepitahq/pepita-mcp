@@ -5,7 +5,7 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth",
+            "type": "mixed",
             "authorizationUrl": "https://mcp.pepita.dev/authorize",
             "tokenUrl": "https://mcp.pepita.dev/token",
             "registrationUrl": "https://mcp.pepita.dev/register",

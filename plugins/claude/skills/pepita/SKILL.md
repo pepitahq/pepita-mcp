@@ -11,7 +11,7 @@ A pepita site is plain HTML, CSS, JavaScript and images. There is no build step 
 
 ## Safe workflow
 
-1. Call `list_sites` to find the site and its slug. For a new website, use `create_site`; it is live at its own address immediately, with starter content. If the user is new to pepita, follow the `pepita-setup` skill instead.
+1. Call `list_sites` to find the site and its slug. For a new website, use `create_site`; it is live at its own address immediately, with starter content. If the user is new to pepita, follow the `pepita-setup` skill instead. If they have no pepita account, do not call `list_sites`, which asks for sign-in: see "Before the person signs in" below.
 2. Before the first change, call `get_site_status` to see which forms, collections, emails and videos the site already has. Then use `list_site_files` and `read_site_file` for the files that matter.
 3. Change part of a file with `edit_site_file`. Use `write_site_file` for new files or full rewrites: it replaces the whole file, so read first and send the complete content. The owner may be editing at the same time, so re-read before a second edit.
 4. Check the result with `read_served_page`, which returns what a visitor gets, including expanded collections. It reads the unpublished working copy by default.

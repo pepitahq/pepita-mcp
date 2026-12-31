@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ANONYMOUS_TOOLS } from './mcp/anonymous';
 import { SERVER_VERSION } from './mcp/version';
 
 const url = (f: string) => new URL(`../${f}`, import.meta.url);
@@ -50,7 +51,29 @@ describe('the plugins', () => {
     expect(files).not.toContain('plugin.json');
     expect(files).not.toContain('mcp.json');
     expect(json('plugins/openai/.codex-plugin/plugin.json').mcpServers).toBe('./.mcp.json');
-    expect(json('plugins/openai/.mcp.json').mcpServers.pepita.extensions['com.openai'].auth.type).toBe('oauth');
+    expect(json('plugins/openai/.mcp.json').mcpServers.pepita.extensions['com.openai'].auth.type).toBe('mixed');
+  });
+
+  it("stays within the OpenAI directory's limits", () => {
+    const { interface: listing, extensions } = json('plugins/openai/.codex-plugin/plugin.json');
+    expect(listing.shortDescription.length).toBeLessThanOrEqual(30);
+    expect(listing.longDescription.length).toBeLessThanOrEqual(4000);
+    expect(listing.defaultPrompt.length).toBeLessThanOrEqual(3);
+    for (const p of listing.defaultPrompt) expect(p.length, p).toBeLessThanOrEqual(128);
+    const { positive, negative } = extensions['com.openai'].review.test_cases;
+    expect(positive).toHaveLength(5);
+    expect(negative).toHaveLength(3);
+  });
+
+  it('names only tools the server has in its OpenAI review cases, one of them before sign-in', () => {
+    const { positive } = json('plugins/openai/.codex-plugin/plugin.json').extensions['com.openai'].review.test_cases;
+    const cases: string[][] = positive.map((c: { tools_triggered: string }) => c.tools_triggered.split(', '));
+    const tools = readdirSync(url('src/mcp/tools/'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+      .map((f) => readFileSync(url(`src/mcp/tools/${f}`), 'utf8'))
+      .join('\n');
+    for (const tool of cases.flat()) expect(tools.includes(`'${tool}'`), tool).toBe(true);
+    expect(cases.some((c) => c.includes('create_site') && c.every((t) => ANONYMOUS_TOOLS.has(t)))).toBe(true);
   });
 
   it('names only tools the server has in its skills', () => {

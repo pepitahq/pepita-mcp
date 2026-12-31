@@ -17,7 +17,7 @@ It runs as a hosted, remote server. There is nothing to install.
 
 ## Connect
 
-You need a pepita account. Sign-in happens in your browser the first time a client connects.
+You can have one draft site built [before signing in](#before-signing-in). For everything else you need a pepita account, and sign-in happens in your browser.
 
 **claude.ai and Claude Desktop:** Settings → Connectors → Add custom connector, then enter `https://mcp.pepita.dev/mcp`.
 
